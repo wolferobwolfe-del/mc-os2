@@ -9,14 +9,14 @@ A native port of GNU Midnight Commander 4.8.33 for OS/2 Warp, eComStation and Ar
 
 Both share the same code and the same support files.
 
-**State:** first release. The shared code is tested; both programs work on ArcaOS; some things are still to be tried there, see [Testing](Testing).
+**State:** first release. The shared code is tested; both programs work on ArcaOS; some things are still to be tried there, see [Testing](testing).
 
 ## Pages
 
-* [Installation](Installation)
-* [Using mc on OS/2](Using-mc-on-OS2): what differs from the Unix version
-* [The Presentation Manager version](Presentation-Manager)
-* [Building](Building)
-* [How the port works](How-the-port-works)
-* [Testing](Testing)
-* [Resolved problems](Resolved-problems)
+* [Installation](installation)
+* [Using mc on OS/2](using-mc-on-os2): what differs from the Unix version
+* [The Presentation Manager version](presentation-manager)
+* [Building](building)
+* [How the port works](how-the-port-works)
+* [Testing](testing)
+* [Resolved problems](resolved-problems)
