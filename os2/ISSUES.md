@@ -119,9 +119,12 @@ Each entry is meant to become an issue in the devlion project
 * The code which mc.exe and mcpm.exe share was tested on Windows with a scripted
   console. `con_vio.c`, `con_pm.c`, `main_pm.c` and `sys_os2.c` can only be
   tested on OS/2.
-* First run on ArcaOS in VirtualBox, started from a CD: both programs start and
-  draw the panels correctly, mc.exe in an OS/2 window. Sizes, dates and free
-  space are right.
-* Not tried yet: commands, file operations, mouse, clipboard, full screen,
-  resizing.
-* Status: open. The wiki page "Testing" has the list of what to try.
+* Tested by hand on ArcaOS in VirtualBox. Seen step by step: both programs start
+  and draw correctly; Ctrl-O in mc.exe shows the command screen and brings the
+  panels back; a command in mcpm.exe opens a window, waits for a key, closes and
+  mcpm.exe goes on.
+* Reported as fine without details: Ctrl-O and the F2 menu in mcpm.exe; copying,
+  editing and deleting a file; mouse, clipboard and resizing in mcpm.exe.
+* Not tried yet: full screen, extended attributes, AltGr characters, FAT and
+  network drives, closing with a changed file, shutdown while mcpm.exe runs.
+* Status: open for the last group only.

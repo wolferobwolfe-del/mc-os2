@@ -12,7 +12,7 @@ Manager.
 Everything written for OS/2 is in `os2/`. The rest is the original source, with
 changes marked by `#ifdef MC_OS2`.
 
-First release: the shared code is tested, the programs still have to be tried on
-a running OS/2 system.
+First release: both programs work on ArcaOS. What is still to be tried is listed in
+[Testing](os2/wiki/Testing.md).
 
 License: GNU General Public License, version 3 or later, see [COPYING](COPYING).

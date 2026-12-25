@@ -10,9 +10,8 @@ It needs no additional DLLs.
 
 Both do the same, and both use the files in the SHARE directory.
 
-IMPORTANT: This is the first release. The code which both programs share was
-tested, but not yet the programs themselves on a running OS/2 system. Try them
-with files you have a copy of.
+IMPORTANT: This is the first release. It was tried on ArcaOS, but not yet on other
+versions of OS/2. Begin with files you have a copy of.
 
 
 INSTALLATION
