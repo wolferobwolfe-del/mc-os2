@@ -1292,9 +1292,20 @@ void
 mcos2_init (int *argc, char ***argv)
 {
     int i;
-    char **v = g_new0 (char *, *argc + 1);
+    char **v;
     char *base;
     gboolean files = FALSE;
+
+    if (*argc > 1 && strcmp ((*argv)[1], "--diff") == 0)
+    {
+        /* there are no links to mc, so that the name of the program cannot select this */
+        static char name[] = "mcdiff";
+
+        (*argv)++;
+        (*argc)--;
+        (*argv)[0] = name;
+    }
+    v = g_new0 (char *, *argc + 1);
 
     if (getenv ("TERM") == NULL)
         setenv ("TERM", "os2", 1);

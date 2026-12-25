@@ -418,3 +418,9 @@ con_run (const char *cmd, int flags, const char *out, const char *err)
     }
     return r;
 }
+
+void
+con_title (const char *title)
+{
+    (void) title;
+}

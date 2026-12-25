@@ -112,3 +112,59 @@ con_translate (int chr, int scan, int shift)
         return KEY_M_ALT | chr;
     return chr;
 }
+
+/* The same for the keyboard messages of the Presentation Manager.  VK is a virtual key or 0,
+   IS_CHAR tells that CHR can be used as it is; with Ctrl and Alt it is the unmodified key. */
+int
+con_translate_pm (int vk, int chr, int is_char, int scan, int shift)
+{
+    /* VK_BACKSPACE = 5 to VK_ENTER = 0x1E */
+    static const int keys[] = {
+        KEY_BACKSPACE, '\t', '\t', '\n', 0, 0, 0, 0, 0, 0, ESC_CHAR, 0, KEY_PPAGE, KEY_NPAGE,
+        KEY_END, KEY_HOME, KEY_LEFT, KEY_UP, KEY_RIGHT, KEY_DOWN, 0, KEY_IC, KEY_DC, 0, 0, '\n'
+    };
+    int mod = ((shift & SH_SHIFT) != 0 ? KEY_M_SHIFT : 0) | ((shift & SH_CTRL) != 0 ? KEY_M_CTRL : 0)
+        | ((shift & (SH_ALT | SH_ALTGR)) == SH_ALT ? KEY_M_ALT : 0);
+    int k = 0;
+
+    /* digits of the numeric keypad are characters */
+    if (!is_char || chr < ' ')
+    {
+        if (vk >= 0x20 && vk <= 0x37)
+            return mod | KEY_F (vk - 0x1F);
+        if (vk >= 5 && vk < 5 + (int) G_N_ELEMENTS (keys))
+            k = keys[vk - 5];
+        if (vk == 7)
+            mod |= KEY_M_SHIFT;
+        if (k == ESC_CHAR)
+            mod &= KEY_M_ALT;
+        if (k != 0)
+            return mod | k;
+        if (vk != 0 && vk != 0x10)
+            return -1;
+    }
+    if (chr == 0 && vk != 0x10)
+        return -1;
+    if (vk == 0x10 || chr == ' ')
+        return (mod & KEY_M_CTRL) != 0 ? KEY_M_CTRL : (mod & KEY_M_ALT) | ' ';
+    if (!is_char || (mod & (KEY_M_ALT | KEY_M_CTRL)) != 0)
+    {
+        if ((shift & SH_ALTGR) != 0 && is_char)
+            return chr;
+        if ((mod & KEY_M_CTRL) != 0)
+        {
+            if (scan == 0x4E || scan == 0x4A || scan == 0x37 || chr < '@' || chr > 0x7E)
+                return mod | chr;
+            chr &= 0x1F;
+            return (mod & KEY_M_ALT) | (chr == 0 ? KEY_M_CTRL : chr);
+        }
+        return (mod & KEY_M_ALT) | chr;
+    }
+    if (chr == '+' && scan == 0x4E)
+        return KEY_KP_ADD;
+    if (chr == '-' && scan == 0x4A)
+        return KEY_KP_SUBTRACT;
+    if (chr == '*' && scan == 0x37)
+        return KEY_KP_MULTIPLY;
+    return chr;
+}

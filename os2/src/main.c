@@ -14,14 +14,5 @@ int
 main (int argc, char *argv[])
 {
     mcos2_init (&argc, &argv);
-    if (argc > 1 && strcmp (argv[1], "--diff") == 0)
-    {
-        /* there are no links to mc, so that the name of the program cannot select this */
-        static char name[] = "mcdiff";
-
-        argv++;
-        argc--;
-        argv[0] = name;
-    }
     return mc_main (argc, argv);
 }

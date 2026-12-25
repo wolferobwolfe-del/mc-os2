@@ -50,5 +50,9 @@ void con_show_user (void);
 int con_user_line (int y, con_cell_t *cells, int n);
 /* native command line and file names; NULL is an interactive command processor */
 int con_run (const char *cmd, int flags, const char *out, const char *err);
+/* the title of the window, if there is one of our own */
+void con_title (const char *title);
+/* con_pm.c: runs the program in a second thread and does not return */
+int con_pm_main (int argc, char **argv, int (*prog) (int, char **));
 
 #endif

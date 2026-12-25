@@ -9,5 +9,6 @@
 #define SH_ALTGR 8
 
 int con_translate (int chr, int scan, int shift);
+int con_translate_pm (int vk, int chr, int is_char, int scan, int shift);
 
 #endif

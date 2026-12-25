@@ -65,6 +65,9 @@
 /* Needed for the extern declarations of integer parameters */
 #include "dir.h"
 #include "layout.h"
+#ifdef MC_OS2
+#include "console.h"
+#endif
 #include "info.h"               /* The Info widget */
 
 /*** global variables ****************************************************************************/
@@ -1561,6 +1564,19 @@ title_path_prepare (char **path, char **login)
 void
 update_xterm_title_path (void)
 {
+#ifdef MC_OS2
+    if (xterm_title)
+    {
+        const char *path = vfs_path_as_str (current_panel->cwd_vpath);
+        char *p;
+
+        if (vfs_file_is_local (current_panel->cwd_vpath))
+            path = mcos2_native (path);
+        p = g_strdup_printf ("%s - Midnight Commander", path);
+        con_title (p);
+        g_free (p);
+    }
+#endif
     if (mc_global.tty.xterm_flag && xterm_title)
     {
         char *p;

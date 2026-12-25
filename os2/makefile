@@ -15,13 +15,16 @@ TARGET = os2
 O   = obj\$(TARGET)
 CC  = wcc386
 INC = -iinclude -i.. -isrc -iglib -i$(%WATCOM)\h -i$(%WATCOM)\h\$(TARGET)
-# -bm: multithread run-time library   -s: no stack checks, the threads have their own stacks
+# -bm: multithread run-time library
+# -s -sg: no overflow checks, but large frames grow the stack page by page, and the stack is moved
+#   away from a 64 KB boundary before 16-bit code (VIO, KBD, MOU) is called
 # -ei: enums are int   -zp4 is what the system expects
-CFLAGS = -zq -za99 -bt=$(TARGET) -bm -5r -ot -zp4 -ei -s -w2 -wcd=136 -wcd=202 $(INC)
+CFLAGS = -zq -za99 -bt=$(TARGET) -bm -5r -ot -zp4 -ei -s -sg -w2 -wcd=136 -wcd=202 $(INC)
 
 GLIB = $(O)\core.obj $(O)\unicode.obj $(O)\tables.obj $(O)\regex.obj $(O)\keyfile.obj &
        $(O)\option.obj $(O)\fileutil.obj
-PORT = $(O)\posix.obj $(O)\sys_$(TARGET).obj $(O)\tty-os2.obj $(O)\con_keys.obj
+PORT = $(O)\posix.obj $(O)\sys_$(TARGET).obj $(O)\tty-os2.obj $(O)\con_keys.obj &
+       $(O)\linediff.obj
 
 !include objs.mk
 
@@ -37,10 +40,11 @@ mc.exe: $(COMMON) $(O)\main.obj $(O)\con_vio.obj $(O)\mc.lnk src\mc.lnk
 	wlink op q @src\mc.lnk name $@ @$(O)\mc.lnk
 
 mcpm.exe: $(COMMON) $(O)\main_pm.obj $(O)\con_pm.obj $(O)\mcpm.res $(O)\mcpm.lnk src\mcpm.lnk
-	wlink op q @src\mcpm.lnk name $@ @$(O)\mcpm.lnk op resource=$(O)\mcpm.res
+	wlink op q @src\mcpm.lnk name $@ @$(O)\mcpm.lnk
+	wrc -q -bt=os2 $(O)\mcpm.res $@
 
 mctest.exe: $(COMMON) $(O)\main.obj $(O)\con_test.obj $(O)\mctest.lnk
-	wlink op q sys nt op stack=1m name $@ @$(O)\mctest.lnk
+	wlink op q sys nt op stack=2m name $@ @$(O)\mctest.lnk
 
 $(O)\mc.lnk: makefile objs.mk
 	@%create $^@

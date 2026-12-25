@@ -194,3 +194,9 @@ con_run (const char *cmd, int flags, const char *o, const char *e)
     fprintf (out, "[run result %d]\n", r);
     return r;
 }
+
+void
+con_title (const char *title)
+{
+    (void) title;
+}
