@@ -336,7 +336,9 @@ create_options_menu (void)
     entries = g_list_prepend (entries, menu_entry_new (_("&Appearance..."), CK_OptionsAppearance));
     entries =
         g_list_prepend (entries, menu_entry_new (_("&Display bits..."), CK_OptionsDisplayBits));
+#ifndef MC_OS2
     entries = g_list_prepend (entries, menu_entry_new (_("Learn &keys..."), CK_LearnKeys));
+#endif
 #ifdef ENABLE_VFS
     entries = g_list_prepend (entries, menu_entry_new (_("&Virtual FS..."), CK_OptionsVfs));
 #endif
@@ -1542,7 +1544,10 @@ midnight_callback (Widget *w, Widget *sender, widget_msg_t msg, int parm, void *
         }
 
         if ((!mc_global.tty.alternate_plus_minus
-             || !(mc_global.tty.console_flag != '\0' || mc_global.tty.xterm_flag)) && !quote
+#ifndef MC_OS2
+             || !(mc_global.tty.console_flag != '\0' || mc_global.tty.xterm_flag)
+#endif
+            ) && !quote
             && !current_panel->quick_search.active)
         {
             if (!only_leading_plus_minus)

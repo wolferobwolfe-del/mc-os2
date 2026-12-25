@@ -2942,6 +2942,12 @@ copy_file_file (file_op_context_t *ctx, const char *src_path, const char *dst_pa
             break;
         }
 
+#ifdef MC_OS2
+        /* attributes and extended attributes */
+        if (ctx->preserve && vfs_file_is_local (src_vpath) && vfs_file_is_local (dst_vpath))
+            (void) mcos2_copy_attrs (src_path, dst_path);
+#endif
+
         while (ctx->preserve && mc_chmod (dst_vpath, (src_mode & ctx->umask_kill)) != 0
                && !ctx->ignore_all)
         {
@@ -3318,6 +3324,11 @@ copy_dir_dir (file_op_context_t *ctx, const char *s, const char *d, gboolean top
 
         if (attrs_ok)
             mc_fsetflags (dst_vpath, attrs);
+
+#ifdef MC_OS2
+        if (vfs_file_is_local (src_vpath) && vfs_file_is_local (dst_vpath))
+            (void) mcos2_copy_attrs (vfs_path_as_str (src_vpath), vfs_path_as_str (dst_vpath));
+#endif
 
         vfs_get_timesbuf_from_stat (&src_stat, &times);
         mc_utime (dst_vpath, &times);

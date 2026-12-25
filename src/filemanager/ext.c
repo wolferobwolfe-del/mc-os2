@@ -202,8 +202,14 @@ exec_get_export_variables (const vfs_path_t *filename_vpath)
     } export_variables[] = {
         {'p', "MC_EXT_BASENAME", FALSE},
         {'d', "MC_EXT_CURRENTDIR", FALSE},
+#ifdef MC_OS2
+        /* each of the names has its own quotes if it needs them */
+        {'s', "MC_EXT_SELECTED", FALSE},
+        {'t', "MC_EXT_ONLYTAGGED", FALSE},
+#else
         {'s', "MC_EXT_SELECTED", TRUE},
         {'t', "MC_EXT_ONLYTAGGED", TRUE},
+#endif
         {'\0', NULL, FALSE}
     };
     /* *INDENT-ON* */
@@ -212,8 +218,13 @@ exec_get_export_variables (const vfs_path_t *filename_vpath)
     if (text == NULL)
         return NULL;
 
+#ifdef MC_OS2
+    export_vars_string = g_string_new ("");
+    g_string_append_printf (export_vars_string, "set MC_EXT_FILENAME=%s\n", text);
+#else
     export_vars_string = g_string_new ("MC_EXT_FILENAME=");
     g_string_append_printf (export_vars_string, "%s\nexport MC_EXT_FILENAME\n", text);
+#endif
     g_free (text);
 
     for (i = 0; export_variables[i].name != NULL; i++)
@@ -222,9 +233,15 @@ exec_get_export_variables (const vfs_path_t *filename_vpath)
             exec_expand_format (export_variables[i].symbol, export_variables[i].is_result_quoted);
         if (text != NULL)
         {
+#ifdef MC_OS2
+            /* the command processor takes no longer lines than about 1000 characters */
+            g_string_append_printf (export_vars_string, "set %s=%s\n", export_variables[i].name,
+                                    strlen (text) < 900 ? text : "");
+#else
             g_string_append_printf (export_vars_string,
                                     "%s=%s\nexport %s\n", export_variables[i].name, text,
                                     export_variables[i].name);
+#endif
             g_free (text);
         }
     }
@@ -374,14 +391,16 @@ exec_extension_view (void *target, char *cmd, const vfs_path_t *filename_vpath, 
     mcview_mode_flags_t def_flags = {
         /* *INDENT-OFF* */
         .wrap = FALSE,
-        .hex = mcview_global_flags.hex,
+        .hex = FALSE,
         .magic = FALSE,
-        .nroff = mcview_global_flags.nroff
+        .nroff = FALSE
         /* *INDENT-ON* */
     };
 
     mcview_mode_flags_t changed_flags;
 
+    def_flags.hex = mcview_global_flags.hex;
+    def_flags.nroff = mcview_global_flags.nroff;
     mcview_clear_mode_flags (&changed_flags);
     mcview_altered_flags.hex = FALSE;
     mcview_altered_flags.nroff = FALSE;
@@ -475,8 +494,13 @@ exec_extension (WPanel *panel, void *target, const vfs_path_t *filename_vpath,
         goto ret;
     }
 
+#ifdef MC_OS2
+    cmd_file = fdopen (cmd_file_fd, "wt");
+    fputs ("@echo off\n", cmd_file);
+#else
     cmd_file = fdopen (cmd_file_fd, "w");
     fputs ("#! /bin/sh\n\n", cmd_file);
+#endif
 
     export_variables = exec_get_export_variables (filename_vpath);
     if (export_variables != NULL)
@@ -493,8 +517,13 @@ exec_extension (WPanel *panel, void *target, const vfs_path_t *filename_vpath,
      * Don't do it for the viewer - it may need to rerun the script,
      * so we clean up after calling view().
      */
+#ifdef MC_OS2
+    /* A batch file cannot delete itself, this is done below */
+    fputs ("\n", cmd_file);
+#else
     if (!run_view)
         fprintf (cmd_file, "\n/bin/rm -f %s\n", vfs_path_as_str (script_vpath));
+#endif
 
     fclose (cmd_file);
 
@@ -522,6 +551,10 @@ exec_extension (WPanel *panel, void *target, const vfs_path_t *filename_vpath,
     else
     {
         shell_execute (cmd, EXECUTE_INTERNAL);
+#ifdef MC_OS2
+        exec_cleanup_script (script_vpath);
+        script_vpath = NULL;
+#endif
         if (mc_global.tty.console_flag != '\0')
         {
             handle_console (CONSOLE_SAVE);

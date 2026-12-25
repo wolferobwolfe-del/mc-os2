@@ -545,7 +545,7 @@ configure_box (void)
         char time_out[BUF_TINY] = "";
         char *time_out_new = NULL;
 
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_START_COLUMNS,
                 QUICK_START_GROUPBOX (N_("File operations")),
@@ -589,14 +589,14 @@ configure_box (void)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 60 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Configure options"), "[Configuration]",
-            quick_widgets, configure_callback, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Configure options"), "[Configuration]",
+            quick_widgets, configure_callback, NULL);
 
         g_snprintf (time_out, sizeof (time_out), "%d", old_esc_mode_timeout);
 
@@ -635,7 +635,7 @@ appearance_box (void)
     skin_names = mc_skin_list ();
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_START_COLUMNS,
                 QUICK_LABEL (N_("Skin:"), NULL),
@@ -648,14 +648,14 @@ appearance_box (void)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 54 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Appearance"), "[Appearance]",
-            quick_widgets, appearance_box_callback, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Appearance"), "[Appearance]",
+            quick_widgets, appearance_box_callback, NULL);
 
         if (quick_dialog (&qdlg) == B_ENTER)
             mc_config_set_string (mc_global.main_config, CONFIG_APP_SECTION, "skin",
@@ -687,7 +687,7 @@ panel_options_box (void)
             N_("Use panel sort mo&de")
         };
 
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_START_COLUMNS,
                 QUICK_START_GROUPBOX (N_("Main options")),
@@ -728,14 +728,14 @@ panel_options_box (void)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 60 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Panel options"), "[Panel options]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Panel options"), "[Panel options]",
+            quick_widgets, NULL, NULL);
 
         if (quick_dialog (&qdlg) != B_ENTER)
             return;
@@ -786,7 +786,7 @@ panel_listing_box (WPanel *panel, int num, char **userp, char **minip, gboolean 
             N_("&User defined:")
         };
 
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_START_COLUMNS,
                 QUICK_RADIO (LIST_FORMATS, list_formats, &result, &panel_list_formats_id),
@@ -805,14 +805,14 @@ panel_listing_box (WPanel *panel, int num, char **userp, char **minip, gboolean 
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 48 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Listing format"), "[Listing Format...]",
-            quick_widgets, panel_listing_callback, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Listing format"), "[Listing Format...]",
+            quick_widgets, panel_listing_callback, NULL);
 
         user_mini_status = panel->user_mini_status;
         result = panel->list_format;
@@ -884,7 +884,7 @@ sort_box (dir_sort_options_t *op, const panel_field_t *sort_field)
         }
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_START_COLUMNS,
                 QUICK_RADIO (sort_names_num, (const char **) sort_orders_names, &sort_idx, NULL),
@@ -896,14 +896,14 @@ sort_box (dir_sort_options_t *op, const panel_field_t *sort_field)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 40 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Sort order"), "[Sort Order...]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Sort order"), "[Sort Order...]",
+            quick_widgets, NULL, NULL);
 
         if (quick_dialog (&qdlg) != B_CANCEL)
             result = panel_get_field_by_title_hotkey (sort_orders_names[sort_idx]);
@@ -922,7 +922,7 @@ sort_box (dir_sort_options_t *op, const panel_field_t *sort_field)
 void
 confirm_box (void)
 {
-    quick_widget_t quick_widgets[] = {
+    QUICK_WIDGETS (quick_widgets)
         /* *INDENT-OFF* */
         /* TRANSLATORS: no need to translate 'Confirmation', it's just a context prefix */
         QUICK_CHECKBOX (Q_("Confirmation|&Delete"), &confirm_delete, NULL),
@@ -936,14 +936,14 @@ confirm_box (void)
         QUICK_BUTTONS_OK_CANCEL,
         QUICK_END
         /* *INDENT-ON* */
-    };
+    QUICK_WIDGETS_END;
 
     WRect r = { -1, -1, 0, 46 };
 
-    quick_dialog_t qdlg = {
-        r, N_("Confirmation"), "[Confirmation]",
-        quick_widgets, NULL, NULL
-    };
+    quick_dialog_t qdlg;
+
+    quick_dialog_init (&qdlg, r, N_("Confirmation"), "[Confirmation]",
+        quick_widgets, NULL, NULL);
 
     (void) quick_dialog (&qdlg);
 }
@@ -964,7 +964,7 @@ display_bits_box (void)
         N_("7 &bits")
     };
 
-    quick_widget_t quick_widgets[] = {
+    QUICK_WIDGETS (quick_widgets)
         /* *INDENT-OFF* */
         QUICK_RADIO (4, display_bits_str, &current_mode, NULL),
         QUICK_SEPARATOR (TRUE),
@@ -972,14 +972,14 @@ display_bits_box (void)
         QUICK_BUTTONS_OK_CANCEL,
         QUICK_END
         /* *INDENT-ON* */
-    };
+    QUICK_WIDGETS_END;
 
     WRect r = { -1, -1, 0, 46 };
 
-    quick_dialog_t qdlg = {
-        r, _("Display bits"), "[Display bits]",
-        quick_widgets, NULL, NULL
-    };
+    quick_dialog_t qdlg;
+
+    quick_dialog_init (&qdlg, r, _("Display bits"), "[Display bits]",
+        quick_widgets, NULL, NULL);
 
     if (mc_global.full_eight_bits)
         current_mode = 0;
@@ -1019,7 +1019,7 @@ display_bits_box (void)
     {
         gboolean new_meta;
 
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_START_COLUMNS,
                 QUICK_LABEL (N_("Input / display codepage:"), NULL),
@@ -1031,14 +1031,14 @@ display_bits_box (void)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 46 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Display bits"), "[Display bits]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Display bits"), "[Display bits]",
+            quick_widgets, NULL, NULL);
 
         new_meta = !use_8th_bit_as_meta;
         application_keypad_mode ();
@@ -1136,7 +1136,7 @@ configure_vfs_box (void)
         char *ret_directory_timeout;
 #endif /* ENABLE_VFS_FTP */
 
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_LABELED_INPUT (N_("Timeout for freeing VFSs (sec):"), input_label_left,
                                  buffer2, "input-timo-vfs", &ret_timeout, NULL, FALSE, FALSE,
@@ -1161,20 +1161,17 @@ configure_vfs_box (void)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 56 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Virtual File System Setting"), "[Virtual FS]",
-            quick_widgets,
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Virtual File System Setting"), "[Virtual FS]",
+            quick_widgets, NULL, NULL);
 #ifdef ENABLE_VFS_FTP
-            confvfs_callback,
-#else
-            NULL,
+        qdlg.callback = confvfs_callback;
 #endif
-            NULL,
-        };
 
 #ifdef ENABLE_VFS_FTP
         if (!ftpfs_always_use_proxy)
@@ -1220,18 +1217,19 @@ cd_box (const WPanel *panel)
     const Widget *w = CONST_WIDGET (panel);
     char *my_str = NULL;
 
-    quick_widget_t quick_widgets[] = {
+    QUICK_WIDGETS (quick_widgets)
         QUICK_LABELED_INPUT (N_("cd"), input_label_left, "", "input", &my_str, NULL, FALSE, TRUE,
                              INPUT_COMPLETE_FILENAMES | INPUT_COMPLETE_CD),
         QUICK_END
-    };
+    QUICK_WIDGETS_END;
 
-    WRect r = { w->rect.y + w->rect.lines - 6, w->rect.x, 0, w->rect.cols };
+    WRect r;
+    rect_init (&r, w->rect.y + w->rect.lines - 6, w->rect.x, 0, w->rect.cols);
 
-    quick_dialog_t qdlg = {
-        r, N_("Quick cd"), "[Quick cd]",
-        quick_widgets, NULL, NULL
-    };
+    quick_dialog_t qdlg;
+
+    quick_dialog_init (&qdlg, r, N_("Quick cd"), "[Quick cd]",
+        quick_widgets, NULL, NULL);
 
     return (quick_dialog (&qdlg) != B_CANCEL) ? my_str : NULL;
 }
@@ -1242,7 +1240,7 @@ void
 symlink_box (const vfs_path_t *existing_vpath, const vfs_path_t *new_vpath,
              char **ret_existing, char **ret_new)
 {
-    quick_widget_t quick_widgets[] = {
+    QUICK_WIDGETS (quick_widgets)
         /* *INDENT-OFF* */
         QUICK_LABELED_INPUT (N_("Existing filename (filename symlink will point to):"),
                              input_label_above, vfs_path_as_str (existing_vpath), "input-2",
@@ -1254,14 +1252,14 @@ symlink_box (const vfs_path_t *existing_vpath, const vfs_path_t *new_vpath,
         QUICK_BUTTONS_OK_CANCEL,
         QUICK_END
         /* *INDENT-ON* */
-    };
+    QUICK_WIDGETS_END;
 
     WRect r = { -1, -1, 0, 64 };
 
-    quick_dialog_t qdlg = {
-        r, N_("Symbolic link"), "[File Menu]",
-        quick_widgets, NULL, NULL
-    };
+    quick_dialog_t qdlg;
+
+    quick_dialog_init (&qdlg, r, N_("Symbolic link"), "[File Menu]",
+        quick_widgets, NULL, NULL);
 
     if (quick_dialog (&qdlg) == B_CANCEL)
     {

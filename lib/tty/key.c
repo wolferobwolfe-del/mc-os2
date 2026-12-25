@@ -583,6 +583,7 @@ select_cmp_by_fd (gconstpointer a, gconstpointer b)
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static int
 add_selects (fd_set *select_set)
 {
@@ -604,9 +605,11 @@ add_selects (fd_set *select_set)
 
     return top_fd;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static void
 check_selects (fd_set *select_set)
 {
@@ -624,10 +627,12 @@ check_selects (fd_set *select_set)
         p->callback (p->fd, p->info);
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /* If set timeout is set, then we wait 0.1 seconds, else, we block */
 
+#ifndef MC_OS2
 static void
 try_channels (gboolean set_timeout)
 {
@@ -659,6 +664,7 @@ try_channels (gboolean set_timeout)
         }
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
@@ -717,6 +723,7 @@ init_key_x11 (void)
 /* --------------------------------------------------------------------------------------------- */
 /* Workaround for System V Curses vt100 bug */
 
+#ifndef MC_OS2
 static int
 getch_with_delay (void)
 {
@@ -741,9 +748,11 @@ getch_with_delay (void)
     /* Success -> return the character */
     return c;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static void
 xmouse_get_event (Gpm_Event *ev, gboolean extended)
 {
@@ -882,6 +891,7 @@ xmouse_get_event (Gpm_Event *ev, gboolean extended)
         last_btn = ev->buttons;
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /**
@@ -892,6 +902,14 @@ xmouse_get_event (Gpm_Event *ev, gboolean extended)
  * modifier keys yet.
  */
 
+#ifdef MC_OS2
+/* The key codes come with their modifiers */
+static int
+get_modifier (void)
+{
+    return 0;
+}
+#else
 static int
 get_modifier (void)
 {
@@ -999,9 +1017,11 @@ get_modifier (void)
 
     return result;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static gboolean
 push_char (int c)
 {
@@ -1019,6 +1039,7 @@ push_char (int c)
 
     return ret;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /* Apply corrections for the keycode generated in get_key_code() */
@@ -1152,6 +1173,7 @@ correct_key_code (int code)
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static int
 getch_with_timeout (unsigned int delay_us)
 {
@@ -1169,9 +1191,11 @@ getch_with_timeout (unsigned int delay_us)
     tty_nodelay (FALSE);
     return c;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static void
 learn_store_key (GString *buffer, int c)
 {
@@ -1187,6 +1211,7 @@ learn_store_key (GString *buffer, int c)
     else
         g_string_append_c (buffer, (char) c);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
@@ -1253,9 +1278,11 @@ lookup_keyname (const char *name, int *idx)
 {
     if (name[0] != '\0')
     {
-        const key_code_name_t key = { 0, name, NULL, NULL };
+        key_code_name_t key = { 0, NULL, NULL, NULL };
         const key_code_name_t *keyp = &key;
         const key_code_name_t **res;
+
+        key.name = name;
 
         if (name[1] == '\0')
         {
@@ -1286,9 +1313,11 @@ lookup_keycode (const long code, int *idx)
 {
     if (code != 0)
     {
-        const key_code_name_t key = { code, NULL, NULL, NULL };
+        key_code_name_t key = { 0, NULL, NULL, NULL };
         const key_code_name_t *keyp = &key;
         const key_code_name_t **res;
+
+        key.code = code;
 
         sort_key_conv_tab (KEY_SORTBYCODE);
 
@@ -1681,6 +1710,13 @@ define_sequence (int code, const char *seq, int action)
  * Check if we are idle, i.e. there are no pending keyboard or mouse
  * events.  Return 1 is idle, 0 is there are pending events.
  */
+#ifdef MC_OS2
+gboolean
+is_idle (void)
+{
+    return mcos2_input_idle ();
+}
+#else
 gboolean
 is_idle (void)
 {
@@ -1720,9 +1756,20 @@ is_idle (void)
 #endif
     return (select (nfd, &select_set, 0, 0, &time_out) <= 0);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+int
+get_key_code (int no_delay)
+{
+    int c;
+
+    c = mcos2_get_key (no_delay);
+    return c < 0 ? c : correct_key_code (c);
+}
+#else
 int
 get_key_code (int no_delay)
 {
@@ -1904,6 +1951,7 @@ get_key_code (int no_delay)
     this = NULL;
     return correct_key_code (c);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /* Returns a character read from stdin with appropriate interpretation */
@@ -1911,6 +1959,16 @@ get_key_code (int no_delay)
 /* Returns EV_MOUSE if it is a mouse event */
 /* Returns EV_NONE  if non-blocking or interrupt set and nothing was done */
 
+#ifdef MC_OS2
+/* Returns a key code or EV_MOUSE */
+/* Returns EV_NONE  if non-blocking and nothing was done */
+
+int
+tty_get_event (struct Gpm_Event *event, gboolean redo_event, gboolean block)
+{
+    return mcos2_get_event (event, redo_event, block);
+}
+#else
 int
 tty_get_event (struct Gpm_Event *event, gboolean redo_event, gboolean block)
 {
@@ -2127,6 +2185,7 @@ tty_get_event (struct Gpm_Event *event, gboolean redo_event, gboolean block)
 
     return c;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /* Returns a key press, mouse events are discarded */
@@ -2145,6 +2204,15 @@ tty_getch (void)
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+/* There are no escape sequences to learn */
+char *
+learn_key (void)
+{
+    (void) mcos2_get_key (0);
+    return NULL;
+}
+#else
 char *
 learn_key (void)
 {
@@ -2194,12 +2262,19 @@ learn_key (void)
     return g_string_free (buffer, buffer->len == 0);
 #undef LEARN_TIMEOUT
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /* xterm and linux console only: set keypad to numeric or application
    mode. Only in application keypad mode it's possible to distinguish
    the '+' key and the '+' on the keypad ('*' and '-' ditto) */
 
+#ifdef MC_OS2
+void
+numeric_keypad_mode (void)
+{
+}
+#else
 void
 numeric_keypad_mode (void)
 {
@@ -2209,9 +2284,16 @@ numeric_keypad_mode (void)
         fflush (stdout);
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+void
+application_keypad_mode (void)
+{
+}
+#else
 void
 application_keypad_mode (void)
 {
@@ -2221,18 +2303,32 @@ application_keypad_mode (void)
         fflush (stdout);
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+void
+enable_bracketed_paste (void)
+{
+}
+#else
 void
 enable_bracketed_paste (void)
 {
     printf (ESC_STR "[?2004h");
     fflush (stdout);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+void
+disable_bracketed_paste (void)
+{
+}
+#else
 void
 disable_bracketed_paste (void)
 {
@@ -2240,5 +2336,6 @@ disable_bracketed_paste (void)
     fflush (stdout);
     bracketed_pasting_in_progress = FALSE;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */

@@ -650,8 +650,10 @@ edit_file_at_line (const vfs_path_t *what_vpath, gboolean internal, long start_l
 #ifdef USE_INTERNAL_EDIT
     if (internal)
     {
-        const edit_arg_t arg = { (vfs_path_t *) what_vpath, start_line };
+        edit_arg_t arg;
 
+        arg.file_vpath = (vfs_path_t *) what_vpath;
+        arg.line_number = start_line;
         edit_file (&arg);
     }
     else

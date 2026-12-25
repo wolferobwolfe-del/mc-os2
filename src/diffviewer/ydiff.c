@@ -803,6 +803,23 @@ scan_diff (FBUF *f, GArray *ops)
  * @return positive number indicating number of hunks, otherwise negative
  */
 
+#ifdef MC_OS2
+static int
+dff_execute (const char *args, const char *extra, const char *file1, const char *file2, GArray *ops)
+{
+    char *opts;
+    int rv;
+
+    (void) args;
+
+    /* there is no diff program in OS/2 */
+    opts = g_strconcat (" ", extra, (char *) NULL);
+    rv = mcos2_diff (opts, file1, file2, ops);
+    g_free (opts);
+
+    return rv;
+}
+#else
 static int
 dff_execute (const char *args, const char *extra, const char *file1, const char *file2, GArray *ops)
 {
@@ -842,6 +859,7 @@ dff_execute (const char *args, const char *extra, const char *file1, const char 
 
     return rv;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
@@ -2351,7 +2369,7 @@ dview_diff_options (WDiff *dview)
         N_("&Minimal (Find a smaller set of change)")
     };
 
-    quick_widget_t quick_widgets[] = {
+    QUICK_WIDGETS (quick_widgets)
         /* *INDENT-OFF* */
         QUICK_START_GROUPBOX (N_("Diff algorithm")),
             QUICK_RADIO (3, (const char **) quality_str, (int *) &dview->opt.quality, NULL),
@@ -2367,14 +2385,14 @@ dview_diff_options (WDiff *dview)
         QUICK_BUTTONS_OK_CANCEL,
         QUICK_END
         /* *INDENT-ON* */
-    };
+    QUICK_WIDGETS_END;
 
     WRect r = { -1, -1, 0, 56 };
 
-    quick_dialog_t qdlg = {
-        r, N_("Diff Options"), "[Diff Options]",
-        quick_widgets, NULL, NULL
-    };
+    quick_dialog_t qdlg;
+
+    quick_dialog_init (&qdlg, r, N_("Diff Options"), "[Diff Options]",
+        quick_widgets, NULL, NULL);
 
     if (quick_dialog (&qdlg) != B_CANCEL)
         dview_reread (dview);

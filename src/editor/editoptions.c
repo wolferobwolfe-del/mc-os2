@@ -146,7 +146,7 @@ edit_options_dialog (WDialog *h)
         wrap_mode = 0;
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_START_COLUMNS,
                 QUICK_START_GROUPBOX (N_("Wrap mode")),
@@ -183,14 +183,14 @@ edit_options_dialog (WDialog *h)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 74 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Editor options"), "[Editor options]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Editor options"), "[Editor options]",
+            quick_widgets, NULL, NULL);
 
         if (quick_dialog (&qdlg) == B_CANCEL)
             return;

@@ -174,21 +174,22 @@ fg_input_dialog_help (const char *header, const char *text, const char *help,
     }
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_LABELED_INPUT (p_text, input_label_above, def_text, histname, &my_str,
                                  NULL, is_passwd, strip_password, completion_flags),
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
-        WRect r = { -1, -1, 0, COLS / 2 };
+        WRect r;
+        rect_init (&r, -1, -1, 0, COLS / 2);
 
-        quick_dialog_t qdlg = {
-            r, header, help,
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, header, help,
+            quick_widgets, NULL, NULL);
 
         ret = quick_dialog (&qdlg);
     }

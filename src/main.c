@@ -459,7 +459,11 @@ main (int argc, char *argv[])
         enable_bracketed_paste ();
 
         /* subshell_prompt is NULL here */
+#ifdef MC_OS2
+        mc_prompt = "> ";
+#else
         mc_prompt = (geteuid () == 0) ? "# " : "$ ";
+#endif
     }
 
     /* Program main loop */

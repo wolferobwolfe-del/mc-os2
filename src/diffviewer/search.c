@@ -82,7 +82,7 @@ mcdiffview_dialog_search (WDiff *dview)
     list_of_types = mc_search_get_types_strings_array (&num_of_types);
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_LABELED_INPUT (N_("Enter search string:"), input_label_above, INPUT_LAST_TEXT,
                                  MC_HISTORY_SHARED_SEARCH, &exp, NULL, FALSE, FALSE,
@@ -102,14 +102,14 @@ mcdiffview_dialog_search (WDiff *dview)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 58 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Search"), "[Input Line Keys]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Search"), "[Input Line Keys]",
+            quick_widgets, NULL, NULL);
 
         qd_result = quick_dialog (&qdlg);
     }

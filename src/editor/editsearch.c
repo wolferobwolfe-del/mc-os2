@@ -93,7 +93,7 @@ edit_dialog_search_show (WEdit *edit)
     list_of_types = mc_search_get_types_strings_array (&num_of_types);
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_LABELED_INPUT (N_("Enter search string:"), input_label_above, INPUT_LAST_TEXT, 
                                  MC_HISTORY_SHARED_SEARCH, &search_text, NULL, FALSE, FALSE,
@@ -117,14 +117,14 @@ edit_dialog_search_show (WEdit *edit)
                 QUICK_BUTTON (N_("&Cancel"), B_CANCEL, NULL, NULL),
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 58 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Search"), "[Input Line Keys]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Search"), "[Input Line Keys]",
+            quick_widgets, NULL, NULL);
 
         dialog_result = quick_dialog (&qdlg);
     }
@@ -174,7 +174,7 @@ edit_dialog_replace_show (WEdit *edit, const char *search_default, const char *r
     list_of_types = mc_search_get_types_strings_array (&num_of_types);
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_LABELED_INPUT (N_("Enter search string:"), input_label_above, search_default,
                                  MC_HISTORY_SHARED_SEARCH, search_text, NULL, FALSE, FALSE,
@@ -197,14 +197,14 @@ edit_dialog_replace_show (WEdit *edit, const char *search_default, const char *r
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 58 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Replace"), "[Input Line Keys]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Replace"), "[Input Line Keys]",
+            quick_widgets, NULL, NULL);
 
         if (quick_dialog (&qdlg) != B_CANCEL)
             edit->replace_mode = 0;
@@ -250,7 +250,7 @@ edit_dialog_replace_prompt_show (WEdit *edit, char *from_text, char *to_text, in
     repl_to = g_strdup (str_trunc (tmp, dlg_width - 7));
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_LABEL (repl_from, NULL),
             QUICK_LABEL (N_("Replace with:"), NULL),
@@ -262,14 +262,15 @@ edit_dialog_replace_prompt_show (WEdit *edit, char *from_text, char *to_text, in
                 QUICK_BUTTON (N_("&Cancel"), B_CANCEL, NULL, NULL),
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
-        WRect r = { ypos, xpos, 0, -1 };
+        WRect r;
+        rect_init (&r, ypos, xpos, 0, -1);
 
-        quick_dialog_t qdlg = {
-            r, N_("Confirm replace"), NULL,
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Confirm replace"), NULL,
+            quick_widgets, NULL, NULL);
 
         retval = quick_dialog (&qdlg);
     }

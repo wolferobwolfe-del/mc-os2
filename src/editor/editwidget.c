@@ -144,7 +144,7 @@ edit_about (void)
     ver = g_strdup_printf ("MCEdit %s", mc_global.mc_version);
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_LABEL (ver, NULL),
             QUICK_SEPARATOR (TRUE),
@@ -156,14 +156,14 @@ edit_about (void)
             QUICK_BUTTON (N_("&OK"), B_ENTER, NULL, NULL),
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 40 };
 
-        quick_dialog_t qdlg = {
-            r, N_("About"), "[Internal File Editor]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("About"), "[Internal File Editor]",
+            quick_widgets, NULL, NULL);
 
         quick_widgets[0].pos_flags = WPOS_KEEP_TOP | WPOS_CENTER_HORZ;
         quick_widgets[2].pos_flags = WPOS_KEEP_TOP | WPOS_CENTER_HORZ;
@@ -183,8 +183,10 @@ edit_about (void)
 static void
 edit_help (const WDialog *h)
 {
-    ev_help_t event_data = { NULL, h->help_ctx };
+    ev_help_t event_data;
 
+    event_data.filename = NULL;
+    event_data.node = h->help_ctx;
     mc_event_raise (MCEVENT_GROUP_CORE, "help", &event_data);
 }
 

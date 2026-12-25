@@ -243,7 +243,8 @@ buttonbar_mouse_callback (Widget *w, mouse_msg_t msg, mouse_event_t *event)
 WButtonBar *
 buttonbar_new (void)
 {
-    WRect r = { LINES - 1, 0, 1, COLS };
+    WRect r;
+    rect_init (&r, LINES - 1, 0, 1, COLS);
     WButtonBar *bb;
     Widget *w;
 

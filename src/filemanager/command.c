@@ -103,6 +103,23 @@ enter (WInput *lc_cmdline)
         input_clean (lc_cmdline);
         return MSG_HANDLED;
     }
+#ifdef MC_OS2
+    /* "cd..", "cd\os2" */
+    else if (g_ascii_strncasecmp (cmd, "cd", 2) == 0
+             && (cmd[2] == '\0' || strchr (".\\/ ", cmd[2]) != NULL))
+    {
+        cd_to (cmd + 2);
+        input_clean (lc_cmdline);
+        return MSG_HANDLED;
+    }
+    /* change the drive */
+    else if (g_ascii_isalpha (cmd[0]) && cmd[1] == ':' && strspn (cmd + 2, " \t") == strlen (cmd + 2))
+    {
+        cd_to (cmd);
+        input_clean (lc_cmdline);
+        return MSG_HANDLED;
+    }
+#endif
     else if (strcmp (cmd, "exit") == 0)
     {
         input_assign_text (lc_cmdline, "");
@@ -132,6 +149,30 @@ enter (WInput *lc_cmdline)
 
         for (i = 0; cmd[i] != '\0'; i++)
         {
+#ifdef MC_OS2
+            /* leave %PATH% and the like to the command processor */
+            if (cmd[i] == '%')
+            {
+                size_t n;
+
+                n = strcspn (cmd + i + 1, "% \t\"");
+                if (n > 1 && cmd[i + 1 + n] == '%')
+                {
+                    char *var;
+                    gboolean is_set;
+
+                    var = g_strndup (cmd + i + 1, n);
+                    is_set = g_getenv (var) != NULL;
+                    g_free (var);
+                    if (is_set)
+                    {
+                        g_string_append_len (command, cmd + i, n + 2);
+                        i += n + 1;
+                        continue;
+                    }
+                }
+            }
+#endif
             if (cmd[i] != '%')
                 g_string_append_c (command, cmd[i]);
             else

@@ -281,6 +281,14 @@ statvfs_works (void)
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+static gboolean
+filegui__check_attrs_on_fs (const char *fs_path)
+{
+    (void) fs_path;
+    return TRUE;
+}
+#else
 static gboolean
 filegui__check_attrs_on_fs (const char *fs_path)
 {
@@ -327,6 +335,7 @@ filegui__check_attrs_on_fs (const char *fs_path)
 
     return TRUE;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
@@ -1420,7 +1429,7 @@ file_mask_dialog (file_op_context_t *ctx, gboolean only_one, const char *format,
         int val;
         struct stat buf;
 
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_LABELED_INPUT (fmd_buf, input_label_above, easy_patterns ? "*" : "^(.*)$",
                                  "input-def", &source_mask, NULL, FALSE, FALSE,
@@ -1448,14 +1457,15 @@ file_mask_dialog (file_op_context_t *ctx, gboolean only_one, const char *format,
                 QUICK_BUTTON (N_("&Cancel"), B_CANCEL, NULL, NULL),
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
-        WRect r = { -1, -1, 0, fmd_xlen };
+        WRect r;
+        rect_init (&r, -1, -1, 0, fmd_xlen);
 
-        quick_dialog_t qdlg = {
-            r, op_names[ctx->operation], "[Mask Copy/Rename]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, op_names[ctx->operation], "[Mask Copy/Rename]",
+            quick_widgets, NULL, NULL);
 
         while (TRUE)
         {

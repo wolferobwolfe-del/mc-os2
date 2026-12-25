@@ -433,7 +433,8 @@ widget_adjust_position (widget_pos_flags_t pos_flags, WRect *r)
 void
 widget_set_size (Widget *w, int y, int x, int lines, int cols)
 {
-    WRect r = { y, x, lines, cols };
+    WRect r;
+    rect_init (&r, y, x, lines, cols);
 
     send_message (w, NULL, MSG_RESIZE, 0, &r);
     widget_draw (w);

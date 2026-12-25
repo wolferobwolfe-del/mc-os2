@@ -97,7 +97,8 @@ frame_draw (const WFrame *f)
 WFrame *
 frame_new (int y, int x, int lines, int cols, const char *title, gboolean single, gboolean compact)
 {
-    WRect r = { y, x, lines, cols };
+    WRect r;
+    rect_init (&r, y, x, lines, cols);
     WFrame *f;
     Widget *w;
 

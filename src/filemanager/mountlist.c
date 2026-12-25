@@ -1490,6 +1490,34 @@ init_my_statfs (void)
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+void
+my_statfs (struct my_statfs *myfs_stats, const char *path)
+{
+    static char label[64], type[32], mpoint[4];
+    unsigned long long total = 0, avail = 0;
+
+    memset (myfs_stats, 0, sizeof (*myfs_stats));
+    myfs_stats->mpoint = "/";
+    myfs_stats->device = "unknown";
+    myfs_stats->typename = type;
+    label[0] = type[0] = '\0';
+
+    if (IS_PATH_SEP (path[0]) && g_ascii_isalpha (path[1])
+        && (path[2] == '\0' || IS_PATH_SEP (path[2])))
+    {
+        g_snprintf (mpoint, sizeof (mpoint), "/%c", g_ascii_tolower (path[1]));
+        myfs_stats->mpoint = mpoint;
+        if (mcos2_fsinfo (g_ascii_toupper (path[1]) - 'A' + 1, label, type, &total, &avail) == 0)
+        {
+            myfs_stats->type = 1;
+            myfs_stats->device = label;
+            myfs_stats->avail = (uintmax_t) (avail >> 10);
+            myfs_stats->total = (uintmax_t) (total >> 10);
+        }
+    }
+}
+#else
 void
 my_statfs (struct my_statfs *myfs_stats, const char *path)
 {
@@ -1571,5 +1599,6 @@ my_statfs (struct my_statfs *myfs_stats, const char *path)
         myfs_stats->nodes = 0;
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */

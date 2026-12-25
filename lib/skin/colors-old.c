@@ -125,8 +125,10 @@ old_color_comparator (const void *p1, const void *p2)
 static gboolean
 mc_skin_colors_old_transform (const char *old_color, const char **group, const char **key)
 {
-    const mc_skin_colors_old_t oc = { old_color, NULL, NULL };
+    mc_skin_colors_old_t oc = { NULL, NULL, NULL };
     mc_skin_colors_old_t *res;
+
+    oc.old_color = old_color;
 
     if (old_color == NULL)
         return FALSE;

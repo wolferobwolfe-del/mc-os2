@@ -959,7 +959,8 @@ menu_free (menu_t *menu)
 WMenuBar *
 menubar_new (GList *menu)
 {
-    WRect r = { 0, 0, 1, COLS };
+    WRect r;
+    rect_init (&r, 0, 0, 1, COLS);
     WMenuBar *menubar;
     Widget *w;
 

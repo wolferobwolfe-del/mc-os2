@@ -136,6 +136,7 @@ i_cache_add (int id, int_cache *cache, int size, char *text, int *last)
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static my_fork_state_t
 my_fork_state (void)
 {
@@ -163,9 +164,11 @@ my_fork_state (void)
             return FORK_ERROR;
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static void
 my_system__save_sigaction_handlers (my_system_sigactions_t *sigactions)
 {
@@ -182,9 +185,11 @@ my_system__save_sigaction_handlers (my_system_sigactions_t *sigactions)
     /* handler messing the screen after the SIGCONT */
     my_sigaction (SIGTSTP, &startup_handler, &sigactions->stop);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static void
 my_system__restore_sigaction_handlers (my_system_sigactions_t *sigactions)
 {
@@ -192,9 +197,11 @@ my_system__restore_sigaction_handlers (my_system_sigactions_t *sigactions)
     my_sigaction (SIGQUIT, &sigactions->quit, NULL);
     my_sigaction (SIGTSTP, &sigactions->stop, NULL);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static GPtrArray *
 my_system_make_arg_array (int flags, const char *shell)
 {
@@ -216,6 +223,7 @@ my_system_make_arg_array (int flags, const char *shell)
 
     return args_array;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
@@ -468,6 +476,13 @@ my_systeml (int flags, const char *shell, ...)
  * @return 0 if successful, -1 otherwise
  */
 
+#ifdef MC_OS2
+int
+my_systemv (const char *command, char *const argv[])
+{
+    return my_systemv_flags (0, command, argv != NULL && argv[0] != NULL ? argv + 1 : NULL);
+}
+#else
 int
 my_systemv (const char *command, char *const argv[])
 {
@@ -503,6 +518,7 @@ my_systemv (const char *command, char *const argv[])
 
     return status;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /**
@@ -516,6 +532,13 @@ my_systemv (const char *command, char *const argv[])
  * @return 0 if successful, -1 otherwise
  */
 
+#ifdef MC_OS2
+int
+my_systemv_flags (int flags, const char *command, char *const argv[])
+{
+    return mcos2_runv (command, argv, (flags & EXECUTE_AS_SHELL) != 0, 0) < 0 ? -1 : 0;
+}
+#else
 int
 my_systemv_flags (int flags, const char *command, char *const argv[])
 {
@@ -537,6 +560,7 @@ my_systemv_flags (int flags, const char *command, char *const argv[])
 
     return status;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /**
@@ -550,6 +574,107 @@ my_systemv_flags (int flags, const char *command, char *const argv[])
  * @return newly created object of mc_pipe_t class in success, NULL otherwise
  */
 
+#ifdef MC_OS2
+/* The output goes to temporary files first: that works for text mode programs as well as for
+   Presentation Manager programs, which have no standard output to share with a child. */
+static char *pipe_files[256];
+
+static int
+mc_popen_read (const char *name)
+{
+    int fd;
+
+    fd = open (name, O_RDONLY | O_BINARY);
+    if (fd < 0 || fd >= (int) G_N_ELEMENTS (pipe_files))
+    {
+        if (fd >= 0)
+            close (fd);
+        unlink (name);
+        return -1;
+    }
+    pipe_files[fd] = g_strdup (name);
+    return fd;
+}
+
+static void
+mc_popen_close (int fd)
+{
+    if (fd < 0)
+        return;
+    close (fd);
+    if (pipe_files[fd] != NULL)
+    {
+        unlink (pipe_files[fd]);
+        MC_PTR_FREE (pipe_files[fd]);
+    }
+}
+
+static char *
+mc_popen_temp (void)
+{
+    char *name;
+    int fd;
+
+    name = g_strconcat (mcos2_tmp_dir (), "/mcXXXXXX", (char *) NULL);
+    fd = g_mkstemp (name);
+    if (fd < 0)
+        MC_PTR_FREE (name);
+    else
+        close (fd);
+    return name;
+}
+
+mc_pipe_t *
+mc_popen (const char *command, gboolean read_out, gboolean read_err, GError **error)
+{
+    mc_pipe_t *p;
+    char *out = NULL, *err = NULL;
+    int res = -1;
+
+    p = g_new0 (mc_pipe_t, 1);
+    p->out.fd = -1;
+    p->err.fd = -1;
+
+    if (read_out)
+        out = mc_popen_temp ();
+    if (read_err)
+        err = mc_popen_temp ();
+
+    if ((!read_out || out != NULL) && (!read_err || err != NULL))
+        res = mcos2_run (command, MCOS2_RUN_HIDDEN, out != NULL ? out : "/dev/null",
+                         err != NULL ? err : "/dev/null");
+    if (res >= 0)
+    {
+        if (out != NULL)
+            p->out.fd = mc_popen_read (out);
+        if (err != NULL)
+            p->err.fd = mc_popen_read (err);
+    }
+    else
+    {
+        if (out != NULL)
+            unlink (out);
+        if (err != NULL)
+            unlink (err);
+    }
+    g_free (out);
+    g_free (err);
+
+    if (res < 0 || (read_out && p->out.fd < 0) || (read_err && p->err.fd < 0))
+    {
+        mc_popen_close (p->out.fd);
+        mc_popen_close (p->err.fd);
+        g_free (p);
+        mc_replace_error (error, MC_PIPE_ERROR_CREATE_PIPE_STREAM, "%s",
+                          _("Cannot create pipe streams"));
+        return NULL;
+    }
+
+    p->out.len = MC_PIPE_BUFSIZE;
+    p->err.len = MC_PIPE_BUFSIZE;
+    return p;
+}
+#else
 mc_pipe_t *
 mc_popen (const char *command, gboolean read_out, gboolean read_err, GError **error)
 {
@@ -591,6 +716,7 @@ mc_popen (const char *command, gboolean read_out, gboolean read_err, GError **er
     g_free (p);
     return NULL;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /**
@@ -646,8 +772,14 @@ mc_pread (mc_pipe_t *p, GError **error)
         maxfd = MAX (maxfd, p->err.fd);
     }
 
+#ifdef MC_OS2
+    /* these are files, there is nothing to wait for */
+    (void) maxfd;
+    res = 1;
+#else
     /* no timeout */
     res = select (maxfd + 1, &fds, NULL, NULL, NULL);
+#endif
     if (res < 0 && errno != EINTR)
     {
         mc_propagate_error (error, MC_PIPE_ERROR_READ,
@@ -720,6 +852,22 @@ mc_pstream_get_string (mc_pipe_stream_t *ps)
  * @parameter error contains pointer to object to handle error code and message
  */
 
+#ifdef MC_OS2
+void
+mc_pclose (mc_pipe_t *p, GError **error)
+{
+    if (p == NULL)
+    {
+        mc_replace_error (error, MC_PIPE_ERROR_READ, "%s",
+                          _("Cannot close pipe descriptor (p == NULL)"));
+        return;
+    }
+
+    mc_popen_close (p->out.fd);
+    mc_popen_close (p->err.fd);
+    g_free (p);
+}
+#else
 void
 mc_pclose (mc_pipe_t *p, GError **error)
 {
@@ -751,6 +899,7 @@ mc_pclose (mc_pipe_t *p, GError **error)
 
     g_free (p);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 

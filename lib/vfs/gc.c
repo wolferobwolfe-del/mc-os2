@@ -144,10 +144,10 @@ vfs_addstamp (struct vfs_class *v, vfsid id)
 gboolean
 vfs_stamp (struct vfs_class *v, vfsid id)
 {
-    struct vfs_stamping what = {
-        .v = v,
-        .id = id
-    };
+    struct vfs_stamping what;
+
+    what.v = v;
+    what.id = id;
     GSList *stamp;
     gboolean ret = FALSE;
 
@@ -166,10 +166,10 @@ vfs_stamp (struct vfs_class *v, vfsid id)
 void
 vfs_rmstamp (struct vfs_class *v, vfsid id)
 {
-    struct vfs_stamping what = {
-        .v = v,
-        .id = id
-    };
+    struct vfs_stamping what;
+
+    what.v = v;
+    what.id = id;
     GSList *stamp;
 
     stamp = g_slist_find_custom (stamps, &what, vfs_stamp_compare);
@@ -203,9 +203,13 @@ vfs_stamp_create (struct vfs_class *vclass, vfsid id)
 {
     vfsid nvfsid;
 
-    ev_vfs_stamp_create_t event_data = { vclass, id, FALSE };
+    ev_vfs_stamp_create_t event_data;
     const vfs_path_t *vpath;
     struct vfs_class *me;
+
+    event_data.vclass = vclass;
+    event_data.id = id;
+    event_data.ret = FALSE;
 
     /* There are three directories we have to take care of: current_dir,
        current_panel->cwd and other_panel->cwd. Although most of the time either

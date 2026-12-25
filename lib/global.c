@@ -111,7 +111,12 @@ mc_global_t mc_global =
         .disable_colors = FALSE,
         .ugly_line_drawing = FALSE,
         .old_mouse = FALSE,
+#ifdef MC_OS2
+        /* the keys of the numeric keypad always have codes of their own */
+        .alternate_plus_minus = TRUE
+#else
         .alternate_plus_minus = FALSE
+#endif
     },
 
     .vfs =

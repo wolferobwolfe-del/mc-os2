@@ -476,8 +476,13 @@ execute_menu_command (const Widget *edit_widget, const char *commands, gboolean 
         return;
     }
 
+#ifdef MC_OS2
+    cmd_file = fdopen (cmd_file_fd, "wt");
+    fputs ("@echo off\n", cmd_file);
+#else
     cmd_file = fdopen (cmd_file_fd, "w");
     fputs ("#! /bin/sh\n", cmd_file);
+#endif
     commands++;
 
     for (col = 0; *commands != '\0'; commands++)
@@ -1047,6 +1052,18 @@ user_menu_cmd (const Widget *edit_widget, const char *menu_file, int selected_en
         MC_PTR_FREE (menu);
         return FALSE;
     }
+
+#ifdef MC_OS2
+    {
+        /* the lines may end in CR LF */
+        char *from, *to;
+
+        for (from = to = data; *from != '\0'; from++)
+            if (*from != '\r')
+                *to++ = *from;
+        *to = '\0';
+    }
+#endif
 
     old_patterns = easy_patterns;
 

@@ -196,7 +196,11 @@ sfs_vfmake (const vfs_path_t *vpath, vfs_path_t *cache_vpath)
                 ptr = path_element->path;
                 break;
             case '3':
+#ifdef MC_OS2
+                ptr = mcos2_native (vfs_path_get_last_path_str (cache_vpath));
+#else
                 ptr = vfs_path_get_last_path_str (cache_vpath);
+#endif
                 break;
             case '%':
                 COPY_CHAR;

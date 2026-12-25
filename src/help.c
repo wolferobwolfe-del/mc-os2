@@ -446,6 +446,43 @@ help_print_word (WDialog *h, GString *word, int *col, int *line, gboolean add_sp
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+/* The help file has the names of the line drawing characters of the VT100 */
+static int
+help_acs_char (int c)
+{
+    switch (c)
+    {
+    case 'q':
+        return ACS_HLINE;
+    case 'x':
+        return ACS_VLINE;
+    case 'l':
+        return ACS_ULCORNER;
+    case 'k':
+        return ACS_URCORNER;
+    case 'm':
+        return ACS_LLCORNER;
+    case 'j':
+        return ACS_LRCORNER;
+    case 't':
+        return ACS_LTEE;
+    case 'u':
+        return ACS_RTEE;
+    case 'v':
+        return ACS_BTEE;
+    case 'w':
+        return ACS_TTEE;
+    case 'n':
+        return ACS_PLUS;
+    default:
+        return c;
+    }
+}
+
+/* --------------------------------------------------------------------------------------------- */
+#endif
+
 static void
 help_show (WDialog *h, const char *paint_start)
 {
@@ -569,7 +606,9 @@ help_show (WDialog *h, const char *paint_start)
                         if ((c == ' ') || (c == '.'))
                             tty_print_char (c);
                         else
-#ifndef HAVE_SLANG
+#ifdef MC_OS2
+                            tty_print_char (help_acs_char (c));
+#elif !defined HAVE_SLANG
                             tty_print_char (acs_map[c]);
 #else
                             SLsmg_draw_object (WIDGET (h)->rect.y + line + 2,
@@ -1075,13 +1114,7 @@ gboolean
 help_interactive_display (const gchar *event_group_name, const gchar *event_name,
                           gpointer init_data, gpointer data)
 {
-    const dlg_colors_t help_colors = {
-        HELP_NORMAL_COLOR,      /* common text color */
-        0,                      /* unused in help */
-        HELP_BOLD_COLOR,        /* bold text color */
-        0,                      /* unused in help */
-        HELP_TITLE_COLOR        /* title color */
-    };
+    dlg_colors_t help_colors;
 
     Widget *wh;
     WGroup *g;
@@ -1096,6 +1129,12 @@ help_interactive_display (const gchar *event_group_name, const gchar *event_name
     (void) event_group_name;
     (void) event_name;
     (void) init_data;
+
+    help_colors[DLG_COLOR_NORMAL] = HELP_NORMAL_COLOR;  /* common text color */
+    help_colors[DLG_COLOR_FOCUS] = 0;   /* unused in help */
+    help_colors[DLG_COLOR_HOT_NORMAL] = HELP_BOLD_COLOR;        /* bold text color */
+    help_colors[DLG_COLOR_HOT_FOCUS] = 0;       /* unused in help */
+    help_colors[DLG_COLOR_TITLE] = HELP_TITLE_COLOR;    /* title color */
 
     if (event_data->filename != NULL)
         g_file_get_contents (event_data->filename, &filedata, NULL, NULL);

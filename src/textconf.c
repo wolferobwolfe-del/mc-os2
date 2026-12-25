@@ -147,7 +147,9 @@ show_version (void)
     printf (_("Built with GLib %d.%d.%d\n"),
             GLIB_MAJOR_VERSION, GLIB_MINOR_VERSION, GLIB_MICRO_VERSION);
 
-#ifdef HAVE_SLANG
+#ifdef MC_OS2
+    puts ("OS/2 port, release " MCOS2_RELEASE);
+#elif defined HAVE_SLANG
     printf (_("Built with S-Lang %s with terminfo database\n"), SLANG_VERSION_STRING);
 #elif defined(USE_NCURSES)
 #ifdef NCURSES_VERSION

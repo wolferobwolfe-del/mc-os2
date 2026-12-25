@@ -412,8 +412,12 @@ cpio_create_entry (struct vfs_class *me, struct vfs_s_super *super, struct stat 
 
     if ((st->st_nlink > 1) && ((arch->type == CPIO_NEWC) || (arch->type == CPIO_CRC)))
     {                           /* For case of hardlinked files */
-        defer_inode i = { st->st_ino, st->st_dev, NULL };
+        defer_inode i;
         GSList *l;
+
+        i.inumber = st->st_ino;
+        i.device = st->st_dev;
+        i.inode = NULL;
 
         l = g_slist_find_custom (arch->deferred, &i, cpio_defer_find);
         if (l != NULL)

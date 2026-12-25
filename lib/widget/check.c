@@ -137,7 +137,8 @@ check_mouse_callback (Widget *w, mouse_msg_t msg, mouse_event_t *event)
 WCheck *
 check_new (int y, int x, gboolean state, const char *text)
 {
-    WRect r = { y, x, 1, 1 };
+    WRect r;
+    rect_init (&r, y, x, 1, 1);
     WCheck *c;
     Widget *w;
 

@@ -108,7 +108,8 @@ WBackground *
 background_new (int y, int x, int lines, int cols, int color, unsigned char pattern,
                 widget_cb_fn callback)
 {
-    WRect r = { y, x, lines, cols };
+    WRect r;
+    rect_init (&r, y, x, lines, cols);
     WBackground *b;
     Widget *w;
 

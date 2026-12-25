@@ -99,7 +99,8 @@ groupbox_callback (Widget *w, Widget *sender, widget_msg_t msg, int parm, void *
 WGroupbox *
 groupbox_new (int y, int x, int height, int width, const char *title)
 {
-    WRect r = { y, x, height, width };
+    WRect r;
+    rect_init (&r, y, x, height, width);
     WGroupbox *g;
     Widget *w;
 

@@ -36,7 +36,9 @@
 
 #include "lib/global.h"
 
+#ifndef MC_OS2
 #include <glib-unix.h>
+#endif
 
 #include "tty-internal.h"
 
@@ -61,6 +63,7 @@ int sigwinch_pipe[2];
 /*** public functions ****************************************************************************/
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 void
 tty_create_winch_pipe (void)
 {
@@ -97,14 +100,17 @@ tty_create_winch_pipe (void)
         exit (EXIT_FAILURE);
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 void
 tty_destroy_winch_pipe (void)
 {
     (void) close (sigwinch_pipe[0]);
     (void) close (sigwinch_pipe[1]);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */

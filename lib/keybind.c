@@ -448,8 +448,10 @@ keybind_cmd_bind (GArray *keymap, const char *keybind, long action)
 long
 keybind_lookup_action (const char *name)
 {
-    const name_keymap_t key = { name, 0 };
+    name_keymap_t key = { NULL, 0 };
     name_keymap_t *res;
+
+    key.name = name;
 
     sort_command_names ();
 

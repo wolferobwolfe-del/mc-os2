@@ -36,6 +36,9 @@
 #include <unistd.h>
 
 #include "lib/global.h"
+#ifdef MC_OS2
+#include "console.h"
+#endif
 
 #include "tty.h"
 #include "tty-internal.h"       /* mouse_enabled */
@@ -105,6 +108,14 @@ init_mouse (void)
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+void
+enable_mouse (void)
+{
+    if (!mouse_enabled && use_mouse_p != MOUSE_DISABLED)
+        mouse_enabled = con_mouse (1) != 0;
+}
+#else
 void
 enable_mouse (void)
 {
@@ -166,9 +177,21 @@ enable_mouse (void)
         break;
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+void
+disable_mouse (void)
+{
+    if (mouse_enabled)
+    {
+        mouse_enabled = FALSE;
+        con_mouse (0);
+    }
+}
+#else
 void
 disable_mouse (void)
 {
@@ -212,5 +235,6 @@ disable_mouse (void)
         break;
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */

@@ -655,10 +655,11 @@ decg (void *data, const char *keyword, const char *value, size_t size)
 static gboolean
 decx (void *data, const char *keyword, const char *value, size_t size)
 {
-    struct keyword_item kp = {
-        .pattern = (char *) keyword,
-        .value = (char *) value
-    };
+    struct keyword_item kp;
+
+    memset (&kp, 0, sizeof (kp));
+    kp.pattern = (char *) keyword;
+    kp.value = (char *) value;
 
     (void) size;
 

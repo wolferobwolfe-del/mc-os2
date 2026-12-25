@@ -7,6 +7,41 @@
 
 /*** typedefs(not structures) and defined constants **********************************************/
 
+#ifdef MC_OS2
+/* Open Watcom C takes only constants as initializers of arrays and structures, so here the list
+   of widgets is the argument list of a function, which stores it in the array.  Each widget
+   starts with its type and its id, see quick_widgets_init(). */
+#define QUICK_WIDGETS_MAX 64
+
+#define QUICK_WIDGETS(name)                                                     \
+    quick_widget_t name[QUICK_WIDGETS_MAX];                                     \
+    quick_widgets_init (name,
+#define QUICK_WIDGETS_END )
+
+#define QUICK_CHECKBOX(txt, st, id_) quick_checkbox, id_, txt, st
+#define QUICK_BUTTON(txt, act, cb, id_) quick_button, id_, txt, act, cb
+#define QUICK_INPUT(txt, hname, res, id_, is_passwd_, strip_passwd_, completion_flags_) \
+    quick_input, id_, NULL, input_label_none, txt, hname, res, is_passwd_, strip_passwd_, \
+    completion_flags_
+#define QUICK_LABELED_INPUT(label_, label_loc, txt, hname, res, id_, is_passwd_, strip_passwd_, completion_flags_) \
+    quick_input, id_, label_, label_loc, txt, hname, res, is_passwd_, strip_passwd_, \
+    completion_flags_
+#define QUICK_LABEL(txt, id_) quick_label, id_, txt
+#define QUICK_RADIO(cnt, items_, val, id_) quick_radio, id_, (int) (cnt), items_, val
+#define QUICK_START_GROUPBOX(t) quick_start_groupbox, NULL, t
+#define QUICK_STOP_GROUPBOX quick_stop_groupbox, NULL
+#define QUICK_SEPARATOR(line_) quick_separator, NULL, TRUE, line_
+#define QUICK_START_COLUMNS quick_start_columns, NULL
+#define QUICK_NEXT_COLUMN quick_next_column, NULL
+#define QUICK_STOP_COLUMNS quick_stop_columns, NULL
+#define QUICK_START_BUTTONS(space_, line_) quick_buttons, NULL, space_, line_
+#define QUICK_END quick_end, NULL
+
+#else /* !MC_OS2 */
+
+#define QUICK_WIDGETS(name) quick_widget_t name[] = {
+#define QUICK_WIDGETS_END }
+
 #define QUICK_CHECKBOX(txt, st, id_)                                            \
 {                                                                               \
     .widget_type = quick_checkbox,                                              \
@@ -208,11 +243,6 @@
     }                                                                           \
 }
 
-#define QUICK_BUTTONS_OK_CANCEL                                                 \
-    QUICK_START_BUTTONS (TRUE, TRUE),                                           \
-        QUICK_BUTTON (N_("&OK"), B_ENTER, NULL, NULL),                          \
-        QUICK_BUTTON (N_("&Cancel"), B_CANCEL, NULL, NULL)
-
 #define QUICK_END                                                               \
 {                                                                               \
     .widget_type = quick_end,                                                   \
@@ -227,6 +257,13 @@
         }                                                                       \
     }                                                                           \
 }
+
+#endif /* !MC_OS2 */
+
+#define QUICK_BUTTONS_OK_CANCEL                                                 \
+    QUICK_START_BUTTONS (TRUE, TRUE),                                           \
+        QUICK_BUTTON (N_("&OK"), B_ENTER, NULL, NULL),                          \
+        QUICK_BUTTON (N_("&Cancel"), B_CANCEL, NULL, NULL)
 
 /*** enums ***************************************************************************************/
 
@@ -342,6 +379,12 @@ typedef struct
 /*** declarations of public functions ************************************************************/
 
 int quick_dialog_skip (quick_dialog_t * quick_dlg, int nskip);
+void quick_dialog_init (quick_dialog_t * quick_dlg, WRect rect, const char *title,
+                        const char *help, quick_widget_t * widgets, widget_cb_fn callback,
+                        widget_mouse_cb_fn mouse_callback);
+#ifdef MC_OS2
+void quick_widgets_init (quick_widget_t * widgets, ...);
+#endif
 
 /*** inline functions ****************************************************************************/
 

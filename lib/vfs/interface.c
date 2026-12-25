@@ -783,9 +783,15 @@ mc_tmpdir (void)
     {
         struct stat st;
 
+#ifdef MC_OS2
+        /* no owners and permissions */
+        if (lstat (tmpdir, &st) == 0 && S_ISDIR (st.st_mode))
+            return tmpdir;
+#else
         if (lstat (tmpdir, &st) == 0 && S_ISDIR (st.st_mode) && st.st_uid == getuid ()
             && (st.st_mode & 0777) == 0700)
             return tmpdir;
+#endif
     }
 
     sys_tmp = getenv ("MC_TMPDIR");

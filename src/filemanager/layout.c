@@ -1244,8 +1244,9 @@ create_panel (int num, panel_view_mode_t type)
         /* if existing panel changed type to view_listing, then load history */
         if (old_widget != NULL)
         {
-            ev_history_load_save_t event_data = { NULL, new_widget };
+            ev_history_load_save_t event_data = { NULL, NULL };
 
+            event_data.receiver = new_widget;
             mc_event_raise (filemanager->event_group, MCEVENT_HISTORY_LOAD, &event_data);
         }
 

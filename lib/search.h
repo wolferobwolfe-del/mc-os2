@@ -17,7 +17,14 @@
 #endif /* SEARCH_TYPE_PCRE */
 /*** typedefs(not structures) and defined constants **********************************************/
 
-typedef enum mc_search_cbret_t mc_search_cbret_t;
+typedef enum mc_search_cbret_t
+{
+    MC_SEARCH_CB_OK = 0,
+    MC_SEARCH_CB_INVALID = -1,
+    MC_SEARCH_CB_ABORT = -2,
+    MC_SEARCH_CB_SKIP = -3,
+    MC_SEARCH_CB_NOTFOUND = -4
+} mc_search_cbret_t;
 
 typedef mc_search_cbret_t (*mc_search_fn) (const void *user_data, off_t char_offset,
                                            int *current_char);
@@ -71,15 +78,6 @@ typedef enum
     MC_SEARCH_LINE_END = 1 << 1,
     MC_SEARCH_LINE_ENTIRE = MC_SEARCH_LINE_BEGIN | MC_SEARCH_LINE_END
 } mc_search_line_t;
-
-enum mc_search_cbret_t
-{
-    MC_SEARCH_CB_OK = 0,
-    MC_SEARCH_CB_INVALID = -1,
-    MC_SEARCH_CB_ABORT = -2,
-    MC_SEARCH_CB_SKIP = -3,
-    MC_SEARCH_CB_NOTFOUND = -4
-};
 
 /*** structures declarations (and typedefs of structures)*****************************************/
 

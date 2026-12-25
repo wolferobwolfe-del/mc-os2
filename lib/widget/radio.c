@@ -215,7 +215,8 @@ radio_mouse_callback (Widget *w, mouse_msg_t msg, mouse_event_t *event)
 WRadio *
 radio_new (int y, int x, int count, const char **texts)
 {
-    WRect r0 = { y, x, count, 1 };
+    WRect r0;
+    rect_init (&r0, y, x, count, 1);
     WRadio *r;
     Widget *w;
     int i, wmax = 0;

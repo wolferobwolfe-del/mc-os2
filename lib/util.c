@@ -251,6 +251,23 @@ is_printable (int c)
  * line.  If quote_percent is TRUE, replace "%" with "%%" - the percent is
  * processed by the mc command line.
  */
+#ifdef MC_OS2
+char *
+name_quote (const char *s, gboolean quote_percent)
+{
+    char *q, *r;
+
+    if (s == NULL || *s == '\0')
+        return NULL;
+
+    q = mcos2_quote (s, FALSE);
+    if (!quote_percent)
+        return q;
+    r = str_replace_all (q, "%", "%%");
+    g_free (q);
+    return r;
+}
+#else
 char *
 name_quote (const char *s, gboolean quote_percent)
 {
@@ -310,9 +327,20 @@ name_quote (const char *s, gboolean quote_percent)
 
     return g_string_free (ret, ret->len == 0);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+char *
+fake_name_quote (const char *s, gboolean quote_percent)
+{
+    (void) quote_percent;
+
+    /* What is an absolute path here belongs to mc itself, as in "%cd %d" */
+    return (s == NULL || *s == '\0' ? NULL : g_strdup (s));
+}
+#else
 char *
 fake_name_quote (const char *s, gboolean quote_percent)
 {
@@ -320,6 +348,7 @@ fake_name_quote (const char *s, gboolean quote_percent)
 
     return (s == NULL || *s == '\0' ? NULL : g_strdup (s));
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /**

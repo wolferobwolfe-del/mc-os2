@@ -76,12 +76,12 @@ edit_get_macro (WEdit *edit, int hotkey)
 {
     macros_t *array_start;
     macros_t *result;
-    macros_t search_macro = {
-        .hotkey = hotkey
-    };
+    macros_t search_macro;
 
     (void) edit;
 
+    memset (&search_macro, 0, sizeof (search_macro));
+    search_macro.hotkey = hotkey;
     result = bsearch (&search_macro, macros_list->data, macros_list->len,
                       sizeof (macros_t), (GCompareFunc) edit_macro_comparator);
 
@@ -295,11 +295,10 @@ edit_load_macro_cmd (WEdit *edit)
 
         if (macros != NULL)
         {
-            macros_t macro = {
-                .hotkey = hotkey,
-                .macro = macros
-            };
+            macros_t macro;
 
+            macro.hotkey = hotkey;
+            macro.macro = macros;
             g_array_append_val (macros_list, macro);
         }
 

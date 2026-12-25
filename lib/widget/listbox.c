@@ -552,7 +552,8 @@ listbox_mouse_callback (Widget *w, mouse_msg_t msg, mouse_event_t *event)
 WListbox *
 listbox_new (int y, int x, int height, int width, gboolean deletable, lcback_fn callback)
 {
-    WRect r = { y, x, 1, width };
+    WRect r;
+    rect_init (&r, y, x, 1, width);
     WListbox *l;
     Widget *w;
 

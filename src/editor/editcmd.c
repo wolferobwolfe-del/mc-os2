@@ -305,7 +305,12 @@ edit_save_file (WEdit *edit, const vfs_path_t *filename_vpath)
         if (file != NULL)
         {
             filelen = edit_write_stream (edit, file);
-            fclose (file);
+            if (fclose (file) != 0)
+                goto error_save;
+
+            /* Update the file information, especially the mtime. */
+            if (mc_stat (savename_vpath, &edit->stat1) == -1)
+                goto error_save;
         }
         else
         {
@@ -384,7 +389,7 @@ edit_get_save_file_as (WEdit *edit)
         N_("&Macintosh format (CR)")
     };
 
-    quick_widget_t quick_widgets[] = {
+    QUICK_WIDGETS (quick_widgets)
         /* *INDENT-OFF* */
         QUICK_LABELED_INPUT (N_("Enter file name:"), input_label_above,
                              vfs_path_as_str (edit->filename_vpath), "save-as",
@@ -395,14 +400,14 @@ edit_get_save_file_as (WEdit *edit)
         QUICK_BUTTONS_OK_CANCEL,
         QUICK_END
         /* *INDENT-ON* */
-    };
+    QUICK_WIDGETS_END;
 
     WRect r = { -1, -1, 0, 64 };
 
-    quick_dialog_t qdlg = {
-        r, N_("Save As"), "[Save File As]",
-        quick_widgets, NULL, NULL
-    };
+    quick_dialog_t qdlg;
+
+    quick_dialog_init (&qdlg, r, N_("Save As"), "[Save File As]",
+        quick_widgets, NULL, NULL);
 
     if (quick_dialog (&qdlg) != B_CANCEL)
     {
@@ -856,7 +861,7 @@ edit_save_mode_cmd (void)
     g_assert (edit_options.backup_ext != NULL);
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_RADIO (3, str, &edit_options.save_mode, &edit_save_mode_radio_id),
             QUICK_INPUT (edit_options.backup_ext, "edit-backup-ext", &str_result,
@@ -866,14 +871,14 @@ edit_save_mode_cmd (void)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 38 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Edit Save Mode"), "[Edit Save Mode]",
-            quick_widgets, edit_save_mode_callback, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Edit Save Mode"), "[Edit Save Mode]",
+            quick_widgets, edit_save_mode_callback, NULL);
 
         if (quick_dialog (&qdlg) != B_CANCEL)
         {
@@ -1902,7 +1907,7 @@ edit_mail_dialog (WEdit *edit)
     char *mail_subject = NULL;
     char *mail_cc = NULL;
 
-    quick_widget_t quick_widgets[] = {
+    QUICK_WIDGETS (quick_widgets)
         /* *INDENT-OFF* */
         QUICK_LABEL (N_("mail -s <subject> -c <cc> <to>"), NULL),
         QUICK_LABELED_INPUT (N_("To"), input_label_above,
@@ -1917,14 +1922,14 @@ edit_mail_dialog (WEdit *edit)
         QUICK_BUTTONS_OK_CANCEL,
         QUICK_END
         /* *INDENT-ON* */
-    };
+    QUICK_WIDGETS_END;
 
     WRect r = { -1, -1, 0, 50 };
 
-    quick_dialog_t qdlg = {
-        r, N_("Mail"), "[Input Line Keys]",
-        quick_widgets, NULL, NULL
-    };
+    quick_dialog_t qdlg;
+
+    quick_dialog_init (&qdlg, r, N_("Mail"), "[Input Line Keys]",
+        quick_widgets, NULL, NULL);
 
     if (quick_dialog (&qdlg) != B_CANCEL)
     {

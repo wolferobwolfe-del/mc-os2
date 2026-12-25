@@ -181,11 +181,21 @@ str_unescape (const char *src, gsize src_len, const char *unescaped_chars,
  * @return escaped string (which needs to be freed later) or NULL when NULL string is passed.
  */
 
+#ifdef MC_OS2
+/* The backslash separates directories and the command processor knows no escape character
+   which would work in all places.  Names are quoted by name_quote(). */
+char *
+str_shell_escape (const char *src)
+{
+    return g_strdup (src);
+}
+#else
 char *
 str_shell_escape (const char *src)
 {
     return str_escape (src, -1, ESCAPE_SHELL_CHARS, FALSE);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
@@ -214,11 +224,29 @@ str_regex_escape (const char *src)
  * @return unescaped string (which needs to be freed)
  */
 
+#ifdef MC_OS2
+/* Take the quotes off: "C:\my dir" */
+char *
+str_shell_unescape (const char *text)
+{
+    char *ret, *p;
+
+    if (text == NULL)
+        return NULL;
+    ret = g_strdup (text);
+    for (p = ret; *text != '\0'; text++)
+        if (*text != '"')
+            *p++ = *text;
+    *p = '\0';
+    return ret;
+}
+#else
 char *
 str_shell_unescape (const char *text)
 {
     return str_unescape (text, -1, ESCAPE_SHELL_CHARS, TRUE);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 

@@ -262,6 +262,20 @@ mc_shell_recognize_path (mc_shell_t *mc_shell)
 /*** public functions ****************************************************************************/
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+void
+mc_shell_init (void)
+{
+    mc_shell_t *mc_shell;
+
+    /* Everything runs in CMD.EXE or what COMSPEC names; there is no subshell */
+    mc_shell = g_new0 (mc_shell_t, 1);
+    mc_shell->type = SHELL_NONE;
+    mc_shell->path = g_strdup (mcos2_comspec ());
+    mc_global.tty.use_subshell = FALSE;
+    mc_global.shell = mc_shell;
+}
+#else
 void
 mc_shell_init (void)
 {
@@ -288,6 +302,7 @@ mc_shell_init (void)
 
     mc_global.shell = mc_shell;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 

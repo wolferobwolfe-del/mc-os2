@@ -133,7 +133,8 @@ label_callback (Widget *w, Widget *sender, widget_msg_t msg, int parm, void *dat
 WLabel *
 label_new (int y, int x, const char *text)
 {
-    WRect r = { y, x, 1, 1 };
+    WRect r;
+    rect_init (&r, y, x, 1, 1);
     WLabel *l;
     Widget *w;
 

@@ -952,7 +952,8 @@ WInput *
 input_new (int y, int x, const int *colors, int width, const char *def_text,
            const char *histname, input_complete_t completion_flags)
 {
-    WRect r = { y, x, 1, width };
+    WRect r;
+    rect_init (&r, y, x, 1, width);
     WInput *in;
     Widget *w;
 

@@ -2663,7 +2663,7 @@ panel_select_unselect_files_dialog (select_flags_t *flags, const char *title,
     char *reg_exp;
     mc_search_t *search;
 
-    quick_widget_t quick_widgets[] = {
+    QUICK_WIDGETS (quick_widgets)
         /* *INDENT-OFF* */
         QUICK_INPUT (INPUT_LAST_TEXT, history_name, &reg_exp, NULL,
                      FALSE, FALSE, INPUT_COMPLETE_FILENAMES),
@@ -2675,14 +2675,14 @@ panel_select_unselect_files_dialog (select_flags_t *flags, const char *title,
         QUICK_STOP_COLUMNS,
         QUICK_END
         /* *INDENT-ON* */
-    };
+    QUICK_WIDGETS_END;
 
     WRect r = { -1, -1, 0, 50 };
 
-    quick_dialog_t qdlg = {
-        r, title, help_section,
-        quick_widgets, NULL, NULL
-    };
+    quick_dialog_t qdlg;
+
+    quick_dialog_init (&qdlg, r, title, help_section,
+        quick_widgets, NULL, NULL);
 
     if (quick_dialog (&qdlg) == B_CANCEL)
         return NULL;
@@ -2796,9 +2796,10 @@ static void
 panel_do_set_filter (WPanel *panel)
 {
     /* *INDENT-OFF* */
-    file_filter_t ff = { .value = NULL, .handler = NULL, .flags = panel->filter.flags };
+    file_filter_t ff = { .value = NULL, .handler = NULL, .flags = SELECT_FILES_ONLY };
     /* *INDENT-ON* */
 
+    ff.flags = panel->filter.flags;
     ff.handler =
         panel_select_unselect_files_dialog (&ff.flags, _("Filter"), MC_HISTORY_FM_PANEL_FILTER,
                                             "[Filter...]", &ff.value);
@@ -3033,7 +3034,12 @@ do_enter_on_file_entry (WPanel *panel, const file_entry_t *fe)
     {
         char *cmd;
 
+#ifdef MC_OS2
+        /* the command processor looks in the current directory first */
+        cmd = g_strdup (fname_quoted);
+#else
         cmd = g_strconcat ("." PATH_SEP_STR, fname_quoted, (char *) NULL);
+#endif
         g_free (fname_quoted);
 
         shell_execute (cmd, 0);

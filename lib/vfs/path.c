@@ -145,6 +145,19 @@ vfs_canon (const char *path)
     if (path == NULL)
         vfs_die ("Cannot canonicalize NULL");
 
+#ifdef MC_OS2
+    /* C:\DIR, C:DIR and \\SERVER\SHARE */
+    if (mcos2_is_native (path) && strstr (path, VFS_PATH_URL_DELIMITER) == NULL)
+    {
+        char *local;
+
+        local = mcos2_to_unix (path);
+        result = vfs_canon (local);
+        g_free (local);
+        return result;
+    }
+#endif
+
     if (!IS_PATH_SEP (*path))
     {
         /* Relative to current directory */

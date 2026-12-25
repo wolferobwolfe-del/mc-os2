@@ -59,13 +59,16 @@ char *rmcup = NULL;
 
 /*** file scope variables ************************************************************************/
 
+#ifndef MC_OS2
 static gboolean rxvt_extensions = FALSE;
+#endif
 
 /* --------------------------------------------------------------------------------------------- */
 /*** file scope functions ************************************************************************/
 /* --------------------------------------------------------------------------------------------- */
 
 /* my own weird protocol base 16 - paul */
+#ifndef MC_OS2
 static int
 rxvt_getc (void)
 {
@@ -80,9 +83,11 @@ rxvt_getc (void)
     r += (c - 'A');
     return r;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static int
 anything_ready (void)
 {
@@ -95,11 +100,21 @@ anything_ready (void)
     tv.tv_usec = 0;
     return select (1, &fds, 0, 0, &tv);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /*** public functions ****************************************************************************/
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+void
+show_rxvt_contents (int starty, unsigned char y1, unsigned char y2)
+{
+    (void) starty;
+    (void) y1;
+    (void) y2;
+}
+#else
 void
 show_rxvt_contents (int starty, unsigned char y1, unsigned char y2)
 {
@@ -144,9 +159,17 @@ show_rxvt_contents (int starty, unsigned char y1, unsigned char y2)
     }
     g_free (k);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifdef MC_OS2
+gboolean
+look_for_rxvt_extensions (void)
+{
+    return FALSE;
+}
+#else
 gboolean
 look_for_rxvt_extensions (void)
 {
@@ -164,5 +187,6 @@ look_for_rxvt_extensions (void)
 
     return rxvt_extensions;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */

@@ -73,18 +73,22 @@ int mc_tty_frm[MC_TTY_FRM_MAX];
 
 /*** file scope variables ************************************************************************/
 
+#ifndef MC_OS2
 static SIG_ATOMIC_VOLATILE_T got_interrupt = 0;
+#endif
 
 /* --------------------------------------------------------------------------------------------- */
 /*** file scope functions ************************************************************************/
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 static void
 sigintr_handler (int signo)
 {
     (void) &signo;
     got_interrupt = 1;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 /*** public functions ****************************************************************************/
@@ -107,6 +111,15 @@ sigintr_handler (int signo)
  *         tmux*
  *         contour*
  */
+#ifdef MC_OS2
+/* The screen does not depend on $TERM */
+gboolean
+tty_check_term (gboolean force_xterm)
+{
+    (void) force_xterm;
+    return FALSE;
+}
+#else
 gboolean
 tty_check_term (gboolean force_xterm)
 {
@@ -133,9 +146,11 @@ tty_check_term (gboolean force_xterm)
         || strncmp (termvalue, "contour", 7) == 0;
     /* *INDENT-ON* */
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 extern void
 tty_start_interrupt_key (void)
 {
@@ -149,9 +164,11 @@ tty_start_interrupt_key (void)
 #endif /* SA_RESTART */
     my_sigaction (SIGINT, &act, NULL);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 extern void
 tty_enable_interrupt_key (void)
 {
@@ -163,9 +180,11 @@ tty_enable_interrupt_key (void)
     my_sigaction (SIGINT, &act, NULL);
     got_interrupt = 0;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 extern void
 tty_disable_interrupt_key (void)
 {
@@ -176,9 +195,11 @@ tty_disable_interrupt_key (void)
     sigemptyset (&act.sa_mask);
     my_sigaction (SIGINT, &act, NULL);
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 extern gboolean
 tty_got_interrupt (void)
 {
@@ -188,9 +209,11 @@ tty_got_interrupt (void)
     got_interrupt = 0;
     return rv;
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 gboolean
 tty_got_winch (void)
 {
@@ -213,9 +236,11 @@ tty_got_winch (void)
 
     return (ok != 0 && FD_ISSET (sigwinch_pipe[0], &fdset));
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 void
 tty_flush_winch (void)
 {
@@ -231,6 +256,7 @@ tty_flush_winch (void)
     }
     while (n > 0 || (n == -1 && errno == EINTR));
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */
 
@@ -350,6 +376,7 @@ tty_clear_screen (void)
 
 /* --------------------------------------------------------------------------------------------- */
 
+#ifndef MC_OS2
 void
 tty_init_xterm_support (gboolean is_xterm)
 {
@@ -413,5 +440,6 @@ tty_init_xterm_support (gboolean is_xterm)
         xmouse_extended_seq = ESC_STR "[<";
     }
 }
+#endif /* !MC_OS2 */
 
 /* --------------------------------------------------------------------------------------------- */

@@ -395,6 +395,60 @@ check_file_access (WEdit *edit, const vfs_path_t *filename_vpath, struct stat *s
  * @param edit editor object
  * @return TRUE if file was successfully opened and loaded to buffers, FALSE otherwise
  */
+#ifdef MC_OS2
+/* Nearly all text files have lines which end in CR LF. If this holds for the whole file,
+   hide the CRs and write them again when the file is saved. */
+static gboolean
+edit_load_file_crlf (WEdit *edit)
+{
+    int file;
+    char *buf;
+    ssize_t len, i;
+    char last = '\0';
+    gboolean crlf = FALSE, other = FALSE;
+
+    file = mc_open (edit->filename_vpath, O_RDONLY | O_BINARY);
+    if (file < 0)
+        return FALSE;
+
+    buf = g_malloc (TEMP_BUF_LEN);
+
+    while (!other && (len = mc_read (file, buf, TEMP_BUF_LEN)) > 0)
+        for (i = 0; i < len && !other; i++)
+        {
+            if ((buf[i] == '\n') != (last == '\r') || buf[i] == '\0')
+                other = TRUE;
+            else if (buf[i] == '\n')
+                crlf = TRUE;
+            last = buf[i];
+        }
+
+    if (!crlf || other || last == '\r' || mc_lseek (file, 0, SEEK_SET) != 0)
+    {
+        g_free (buf);
+        mc_close (file);
+        return FALSE;
+    }
+
+    edit_buffer_init (&edit->buffer, 0);
+    edit->undo_stack_disable = 1;
+    while ((len = mc_read (file, buf, TEMP_BUF_LEN)) > 0)
+        for (i = 0; i < len; i++)
+            if (buf[i] != '\r')
+                edit_insert (edit, buf[i]);
+    edit_cursor_move (edit, -edit->buffer.curs1);
+    edit->undo_stack_disable = 0;
+
+    g_free (buf);
+    mc_close (file);
+    edit->lb = LB_WIN;
+    return TRUE;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+#endif /* MC_OS2 */
+
 static gboolean
 edit_load_file (WEdit *edit)
 {
@@ -430,6 +484,12 @@ edit_load_file (WEdit *edit)
         fast_load = FALSE;
     }
 
+#ifdef MC_OS2
+    if (edit->filename_vpath != NULL && edit_find_filter (edit->filename_vpath) < 0
+        && edit_load_file_crlf (edit))
+        return TRUE;
+#endif
+
     if (fast_load)
     {
         edit_buffer_init (&edit->buffer, edit->stat1.st_size);
@@ -457,6 +517,11 @@ edit_load_file (WEdit *edit)
         }
     }
     edit->lb = LB_ASIS;
+#ifdef MC_OS2
+    /* a new file */
+    if (edit->buffer.size == 0)
+        edit->lb = LB_WIN;
+#endif
     return TRUE;
 }
 
@@ -2061,7 +2126,11 @@ edit_insert_file (WEdit *edit, const vfs_path_t *filename_vpath)
             while ((blocklen = mc_read (file, (char *) buf, TEMP_BUF_LEN)) > 0)
             {
                 for (i = 0; i < blocklen; i++)
-                    edit_insert (edit, buf[i]);
+#ifdef MC_OS2
+                    if (buf[i] != '\r' || edit->lb != LB_WIN
+                        || (i + 1 < blocklen && buf[i + 1] != '\n'))
+#endif
+                        edit_insert (edit, buf[i]);
             }
             /* highlight inserted text then not persistent blocks */
             if (!edit_options.persistent_selections && edit->modified != 0)

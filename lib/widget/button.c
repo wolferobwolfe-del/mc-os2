@@ -206,7 +206,8 @@ button_mouse_default_callback (Widget *w, mouse_msg_t msg, mouse_event_t *event)
 WButton *
 button_new (int y, int x, int action, button_flags_t flags, const char *text, bcback_fn callback)
 {
-    WRect r = { y, x, 1, 1 };
+    WRect r;
+    rect_init (&r, y, x, 1, 1);
     WButton *b;
     Widget *w;
 

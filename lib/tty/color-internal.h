@@ -10,7 +10,9 @@
 
 #include "lib/global.h"
 
-#ifdef HAVE_SLANG
+#ifdef MC_OS2
+#include "tty-os2.h"
+#elif defined HAVE_SLANG
 #include "tty-slang.h"
 #else
 #include "tty-ncurses.h"

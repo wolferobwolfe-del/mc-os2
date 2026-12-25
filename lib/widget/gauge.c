@@ -130,7 +130,8 @@ gauge_callback (Widget *w, Widget *sender, widget_msg_t msg, int parm, void *dat
 WGauge *
 gauge_new (int y, int x, int cols, gboolean shown, int max, int current)
 {
-    WRect r = { y, x, 1, cols };
+    WRect r;
+    rect_init (&r, y, x, 1, cols);
     WGauge *g;
     Widget *w;
 

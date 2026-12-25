@@ -76,7 +76,7 @@ mcview_dialog_search (WView *view)
     list_of_types = mc_search_get_types_strings_array (&num_of_types);
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_LABELED_INPUT (N_("Enter search string:"), input_label_above,
                                  INPUT_LAST_TEXT, MC_HISTORY_SHARED_SEARCH, &exp,
@@ -96,14 +96,14 @@ mcview_dialog_search (WView *view)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 58 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Search"), "[Input Line Keys]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Search"), "[Input Line Keys]",
+            quick_widgets, NULL, NULL);
 
         qd_result = quick_dialog (&qdlg);
     }
@@ -174,7 +174,7 @@ mcview_dialog_goto (WView *view, off_t *offset)
 #endif
 
     {
-        quick_widget_t quick_widgets[] = {
+        QUICK_WIDGETS (quick_widgets)
             /* *INDENT-OFF* */
             QUICK_INPUT (INPUT_LAST_TEXT, MC_HISTORY_VIEW_GOTO, &exp, NULL,
                          FALSE, FALSE, INPUT_COMPLETE_NONE),
@@ -183,14 +183,14 @@ mcview_dialog_goto (WView *view, off_t *offset)
             QUICK_BUTTONS_OK_CANCEL,
             QUICK_END
             /* *INDENT-ON* */
-        };
+        QUICK_WIDGETS_END;
 
         WRect r = { -1, -1, 0, 40 };
 
-        quick_dialog_t qdlg = {
-            r, N_("Goto"), "[Input Line Keys]",
-            quick_widgets, NULL, NULL
-        };
+        quick_dialog_t qdlg;
+
+        quick_dialog_init (&qdlg, r, N_("Goto"), "[Input Line Keys]",
+            quick_widgets, NULL, NULL);
 
         /* run dialog */
         qd_result = quick_dialog (&qdlg);

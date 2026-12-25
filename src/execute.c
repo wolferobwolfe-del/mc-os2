@@ -147,6 +147,10 @@ do_possible_cd (const vfs_path_t *new_dir_vpath)
 static void
 do_suspend_cmd (void)
 {
+#ifdef MC_OS2
+    /* there is no job control */
+    return;
+#else
     pre_exec ();
 
     if (mc_global.tty.console_flag != '\0' && !mc_global.tty.use_subshell)
@@ -173,6 +177,7 @@ do_suspend_cmd (void)
         handle_console (CONSOLE_SAVE);
 
     edition_post_exec ();
+#endif /* !MC_OS2 */
 }
 
 /* --------------------------------------------------------------------------------------------- */
@@ -324,9 +329,18 @@ do_executev (const char *shell, int flags, char *const argv[])
     }
     else
 #endif /* ENABLE_SUBSHELL */
+#ifdef MC_OS2
+        /* If the program gets a window of its own, the pause has to happen there */
+        mcos2_runv (shell, argv, (flags & EXECUTE_AS_SHELL) != 0,
+                    mc_global.tty.console_flag == '\0' && (flags & EXECUTE_INTERNAL) == 0
+                    && pause_after_run != pause_never ? MCOS2_RUN_PAUSE : 0);
+
+    if ((flags & EXECUTE_INTERNAL) == 0 && mc_global.tty.console_flag != '\0')
+#else
         my_systemv_flags (flags, shell, argv);
 
     if ((flags & EXECUTE_INTERNAL) == 0)
+#endif
     {
         if ((pause_after_run == pause_always
              || (pause_after_run == pause_on_dumb_terminals && !mc_global.tty.xterm_flag
@@ -460,6 +474,15 @@ toggle_subshell (void)
 
     SIG_ATOMIC_VOLATILE_T was_sigwinch = 0;
 
+#ifdef MC_OS2
+    if (mc_global.tty.console_flag == '\0')
+    {
+        /* Presentation Manager: open a command window next to this one */
+        mcos2_run (NULL, MCOS2_RUN_NOWAIT, NULL, NULL);
+        return;
+    }
+#endif
+
     if (!(mc_global.tty.xterm_flag || mc_global.tty.console_flag != '\0'
           || mc_global.tty.use_subshell || output_starts_shell))
     {
@@ -507,7 +530,11 @@ toggle_subshell (void)
             fputs (_("Type 'exit' to return to the Midnight Commander"), stderr);
             fputs ("\n\r\n\r", stderr);
 
+#ifdef MC_OS2
+            mcos2_run (NULL, 0, NULL, NULL);
+#else
             my_system (EXECUTE_INTERNAL, mc_global.shell->path, NULL);
+#endif
         }
         else
             get_key_code (0);

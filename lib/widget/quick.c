@@ -33,6 +33,9 @@
 
 #include <config.h>
 
+#include <stdarg.h>
+#include <string.h>
+
 #include <stdlib.h>
 #include <stdio.h>              /* fprintf() */
 
@@ -199,8 +202,10 @@ quick_dialog_skip (quick_dialog_t *quick_dlg, int nskip)
 
     for (quick_widget = quick_dlg->widgets; quick_widget->widget_type != quick_end; quick_widget++)
     {
-        quick_widget_item_t item = { NULL, quick_widget };
+        quick_widget_item_t item = { NULL, NULL };
         int width = 0;
+
+        item.quick_widget = quick_widget;
 
         switch (quick_widget->widget_type)
         {
@@ -631,3 +636,90 @@ quick_dialog_skip (quick_dialog_t *quick_dlg, int nskip)
 }
 
 /* --------------------------------------------------------------------------------------------- */
+
+void
+quick_dialog_init (quick_dialog_t *quick_dlg, WRect rect, const char *title, const char *help,
+                   quick_widget_t *widgets, widget_cb_fn callback,
+                   widget_mouse_cb_fn mouse_callback)
+{
+    quick_dlg->rect = rect;
+    quick_dlg->title = title;
+    quick_dlg->help = help;
+    quick_dlg->widgets = widgets;
+    quick_dlg->callback = callback;
+    quick_dlg->mouse_callback = mouse_callback;
+}
+
+/* --------------------------------------------------------------------------------------------- */
+
+#ifdef MC_OS2
+/* The arguments are what the QUICK_* macros make of the list of widgets */
+void
+quick_widgets_init (quick_widget_t *widgets, ...)
+{
+    quick_widget_t *w = widgets;
+    va_list ap;
+    gboolean end;
+
+    memset (widgets, 0, sizeof (*widgets) * QUICK_WIDGETS_MAX);
+    va_start (ap, widgets);
+
+    do
+    {
+        g_assert (w < widgets + QUICK_WIDGETS_MAX);
+
+        w->widget_type = (quick_t) va_arg (ap, int);
+        w->options = WOP_DEFAULT;
+        w->pos_flags = WPOS_KEEP_DEFAULT;
+        w->id = va_arg (ap, unsigned long *);
+        end = w->widget_type == quick_end;
+
+        switch (w->widget_type)
+        {
+        case quick_checkbox:
+            w->u.checkbox.text = va_arg (ap, const char *);
+            w->u.checkbox.state = va_arg (ap, gboolean *);
+            break;
+        case quick_button:
+            w->u.button.text = va_arg (ap, const char *);
+            w->u.button.action = va_arg (ap, int);
+            w->u.button.callback = va_arg (ap, bcback_fn);
+            break;
+        case quick_input:
+            w->u.input.label_text = va_arg (ap, const char *);
+            w->u.input.label_location = (quick_input_label_location_t) va_arg (ap, int);
+            w->u.input.text = va_arg (ap, const char *);
+            w->u.input.histname = va_arg (ap, const char *);
+            w->u.input.result = va_arg (ap, char **);
+            w->u.input.is_passwd = va_arg (ap, int);
+            w->u.input.strip_passwd = va_arg (ap, int);
+            w->u.input.completion_flags = (input_complete_t) va_arg (ap, int);
+            break;
+        case quick_label:
+            w->u.label.text = va_arg (ap, const char *);
+            break;
+        case quick_radio:
+            w->u.radio.count = va_arg (ap, int);
+            w->u.radio.items = va_arg (ap, const char **);
+            w->u.radio.value = va_arg (ap, int *);
+            break;
+        case quick_start_groupbox:
+            w->u.groupbox.title = va_arg (ap, const char *);
+            break;
+        case quick_separator:
+        case quick_buttons:
+            w->u.separator.space = va_arg (ap, int);
+            w->u.separator.line = va_arg (ap, int);
+            break;
+        default:
+            break;
+        }
+        w++;
+    }
+    while (!end);
+
+    va_end (ap);
+}
+
+/* --------------------------------------------------------------------------------------------- */
+#endif /* MC_OS2 */

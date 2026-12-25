@@ -146,7 +146,8 @@ hline_callback (Widget *w, Widget *sender, widget_msg_t msg, int parm, void *dat
 WHLine *
 hline_new (int y, int x, int width)
 {
-    WRect r = { y, x, 1, width };
+    WRect r;
+    rect_init (&r, y, x, 1, width);
     WHLine *l;
     Widget *w;
 

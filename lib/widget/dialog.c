@@ -125,8 +125,10 @@ refresh_cmd (void)
 static void
 dlg_help (const WDialog *h)
 {
-    ev_help_t event_data = { NULL, h->help_ctx };
+    ev_help_t event_data;
 
+    event_data.filename = NULL;
+    event_data.node = h->help_ctx;
     mc_event_raise (MCEVENT_GROUP_CORE, "help", &event_data);
 }
 
@@ -400,7 +402,8 @@ dlg_create (gboolean modal, int y1, int x1, int lines, int cols, widget_pos_flag
             gboolean compact, const int *colors, widget_cb_fn callback,
             widget_mouse_cb_fn mouse_callback, const char *help_ctx, const char *title)
 {
-    WRect r = { y1, x1, lines, cols };
+    WRect r;
+    rect_init (&r, y1, x1, lines, cols);
     WDialog *new_d;
     Widget *w;
     WGroup *g;

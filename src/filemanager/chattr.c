@@ -359,7 +359,8 @@ fileattrtext_callback (Widget *w, Widget *sender, widget_msg_t msg, int parm, vo
 static WFileAttrText *
 fileattrtext_new (int y, int x, const char *filename, unsigned long attr)
 {
-    WRect r = { y, x, 2, 1 };
+    WRect r;
+    rect_init (&r, y, x, 2, 1);
     WFileAttrText *fat;
     int width;
 

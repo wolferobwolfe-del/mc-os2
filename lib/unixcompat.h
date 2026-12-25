@@ -107,11 +107,19 @@
 #define PATH_SEP '/'
 #define PATH_SEP_STR "/"
 #define IS_PATH_SEP(c) ((c) == PATH_SEP)
+#ifdef MC_OS2
+#define PATH_ENV_SEP ';'
+#define TMPDIR_DEFAULT mcos2_tmp_dir ()
+#define SCRIPT_SUFFIX ".cmd"
+#define get_default_editor() "e.exe"
+#define OS_SORT_CASE_SENSITIVE_DEFAULT FALSE
+#else
 #define PATH_ENV_SEP ':'
 #define TMPDIR_DEFAULT "/tmp"
 #define SCRIPT_SUFFIX ""
 #define get_default_editor() "vi"
 #define OS_SORT_CASE_SENSITIVE_DEFAULT TRUE
+#endif /* !MC_OS2 */
 
 /*** enums ***************************************************************************************/
 
