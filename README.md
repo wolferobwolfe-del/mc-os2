@@ -1,10 +1,18 @@
 # mc-os2
 
-Using openwatcom C++, build an OS/2 port of the Linux mc command (the Midnight Commander tool)
+A native OS/2 port of GNU Midnight Commander 4.8.33, built with Open Watcom C.
+It has two programs: `mc.exe` for text mode and `mcpm.exe` for the Presentation
+Manager.
 
-## Getting started
+* [User documentation](os2/doc/README.TXT)
+* [Building](os2/wiki/Building.md): `cd os2` and `wmake -h`
+* [How the port works](os2/wiki/How-the-port-works.md)
+* [Issue log](os2/ISSUES.md)
 
-```
-git clone http://localhost:8080/robert/mc-os2.git
-cd mc-os2
-```
+Everything written for OS/2 is in `os2/`. The rest is the original source, with
+changes marked by `#ifdef MC_OS2`.
+
+First release: the shared code is tested, the programs still have to be tried on
+a running OS/2 system.
+
+License: GNU General Public License, version 3 or later, see [COPYING](COPYING).
