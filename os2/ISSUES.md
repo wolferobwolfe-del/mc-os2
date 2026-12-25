@@ -114,9 +114,14 @@ Each entry is meant to become an issue in the devlion project
 * Resolution: the makefile binds them with `wrc`.
 * Status: resolved.
 
-## 15. The programs have not been run on OS/2 yet
+## 15. The programs need a full test on OS/2
 
-* mc.exe and mcpm.exe compile, link and are valid 32-bit LX programs. The code
-  they share was tested on Windows with a scripted console. `con_vio.c`,
-  `con_pm.c`, `main_pm.c` and `sys_os2.c` can only be tested on OS/2.
+* The code which mc.exe and mcpm.exe share was tested on Windows with a scripted
+  console. `con_vio.c`, `con_pm.c`, `main_pm.c` and `sys_os2.c` can only be
+  tested on OS/2.
+* First run on ArcaOS in VirtualBox, started from a CD: both programs start and
+  draw the panels correctly, mc.exe in an OS/2 window. Sizes, dates and free
+  space are right.
+* Not tried yet: commands, file operations, mouse, clipboard, full screen,
+  resizing.
 * Status: open. The wiki page "Testing" has the list of what to try.

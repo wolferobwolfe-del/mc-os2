@@ -4,6 +4,8 @@
 
 On Windows, with the scripted console (`mctest.exe`): panels, menus, help, viewer, hex mode, editor, search and replace, copying, moving, deleting, making directories, drives, TAR and tar.gz archives, commands, F2 menu, finding and comparing files, mouse, resizing, saving the setup. The translation of keys for the Presentation Manager was tested by itself.
 
+On ArcaOS in VirtualBox: both programs start and draw the panels correctly, `mc` in an OS/2 window.
+
 ## To do on OS/2
 
 Please note the OS/2 version, codepage and file system.
