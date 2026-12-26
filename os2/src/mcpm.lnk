@@ -1,0 +1,5 @@
+# GNU Midnight Commander, Presentation Manager
+system os2v2_pm
+option description 'GNU Midnight Commander 4.8.33 for OS/2, Presentation Manager'
+option stack=256k
+option map=obj\os2\mcpm.map

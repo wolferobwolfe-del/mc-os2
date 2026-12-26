@@ -1,0 +1,9 @@
+
+# OS/2 build
+/os2/obj/
+/os2/dist/
+/os2/share/
+/os2/*.exe
+/os2/*.map
+!/os2/makefile
+*.err

@@ -1,0 +1,5 @@
+# GNU Midnight Commander, text mode
+system os2v2
+option description 'GNU Midnight Commander 4.8.33 for OS/2, text mode'
+option stack=1m
+option map=obj\os2\mc.map

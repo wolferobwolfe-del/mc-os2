@@ -1,0 +1,27 @@
+shell_patterns=0
+
+################################################################
+# User menu of the editor for OS/2 (F11)
+#
+#   %b file with the marked block; what the command leaves there
+#      replaces the block        %f file being edited
+#   %i spaces up to the cursor   %y syntax type of the file
+
+s       Sort the marked block
+        sort <%b >%b.tmp
+        copy %b.tmp %b >nul
+        del %b.tmp
+
+d       Insert the date and the time
+        date <nul >%b
+        time <nul >>%b
+
++ y REXX | f \.[cC][mM][dD]$
+r       REXX: header with the utility functions
+        echo /* REXX */ >%b
+        echo call RxFuncAdd 'SysLoadFuncs', 'RexxUtil', 'SysLoadFuncs' >>%b
+        echo call SysLoadFuncs >>%b
+
+c       Run the command on the file being edited
+        %{Enter command} %f
+        pause

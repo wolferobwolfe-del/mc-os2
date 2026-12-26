@@ -1,0 +1,68 @@
+shell_patterns=0
+
+################################################################
+# User menu of Midnight Commander for OS/2 (F2)
+#
+# The commands are run by CMD.EXE as a batch file.
+#   %f current file   %d directory   %t tagged files   %s tagged or current
+#   capital letters: the same for the other panel
+#   %{Question} asks for a text
+# Names are quoted when they need it.  Write %%PATH%% for a variable and
+# %%%%i for the counter of a FOR loop.  FOR sees unquoted names only.
+
++ ! t t
+@       Do something on the current file
+        %{Enter command} %f
+
++ t t
+@       Do something on the tagged files
+        %{Enter command} %t
+
+0       Edit a bug report or a note
+        e note.txt
+
++ t r & ! t t
+z       Pack the current file with zip
+        zip %{Name of the archive} %f
+        pause
+
++ t t
+z       Pack the tagged files with zip
+        zip %{Name of the archive} %u
+        pause
+
+d       Pack the current directory with zip
+        zip -r %{Name of the archive} *
+        pause
+
+= f \.[zZ][iI][pP]$ & t r
++ f \.[zZ][iI][pP]$ & t r
+x       Unpack the zip archive into the other panel
+        unzip %f -d %D
+        pause
+
+= f \.[tT]([aA][rR]\.)?[gG][zZ]$ & t r
++ f \.[tT]([aA][rR]\.)?[gG][zZ]$ & t r
+x       Unpack the tar.gz archive here
+        gzip -dc %f | tar xvf -
+        pause
+
++ t r & ! t t
+a       Append the current file to the one in the other panel
+        copy %D\%f + %f %D\%f
+
++ t r & ! t t
+c       Compare with the file of the same name in the other panel
+        comp %f %D\%f
+        pause
+
+e       Show the extended attributes of the current file
+        eautil %f nul /s /p /r
+        pause
+
+h       Read an OS/2 book (INF)
+        start view %{Name of the book}
+
+p       Show the settings of the environment
+        set
+        pause

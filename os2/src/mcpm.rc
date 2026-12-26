@@ -1,0 +1,47 @@
+/* Resources of the Presentation Manager version of GNU Midnight Commander for OS/2 */
+#define INCL_WIN
+#include <os2.h>
+#include "mcpm.h"
+
+POINTER ID_FRAME src\mcpm.ico
+
+MENU ID_FRAME
+BEGIN
+    SUBMENU "~Program", IDM_FILE
+    BEGIN
+        MENUITEM "E~xit", IDM_EXIT
+    END
+    SUBMENU "~Edit", IDM_EDIT
+    BEGIN
+        MENUITEM "~Copy the marked block", IDM_COPY
+        MENUITEM "Copy the ~whole screen", IDM_COPYALL
+        MENUITEM SEPARATOR
+        MENUITEM "~Paste", IDM_PASTE
+    END
+    SUBMENU "~Window", IDM_WINDOW
+    BEGIN
+        SUBMENU "~Font size", IDM_FONTS
+        BEGIN
+            MENUITEM "(none)", IDM_NOFONT
+        END
+        MENUITEM SEPARATOR
+        MENUITEM "~25 lines, 80 columns", IDM_SIZE25
+        MENUITEM "~40 lines, 100 columns", IDM_SIZE40
+        MENUITEM "~50 lines, 132 columns", IDM_SIZE50
+    END
+    SUBMENU "~Help", IDM_HELPMENU
+    BEGIN
+        MENUITEM "~Midnight Commander help", IDM_HELP
+        MENUITEM "~About...", IDM_ABOUT
+    END
+END
+
+DLGTEMPLATE IDD_OUTPUT LOADONCALL MOVEABLE DISCARDABLE
+BEGIN
+    DIALOG "Midnight Commander", IDD_OUTPUT, 20, 20, 330, 170, FS_NOBYTEALIGN | WS_VISIBLE, FCF_SYSMENU | FCF_TITLEBAR
+    BEGIN
+        CONTROL "", IDC_OUTPUT, 5, 25, 320, 140, WC_MLE, MLS_READONLY | MLS_BORDER | MLS_VSCROLL | MLS_HSCROLL | WS_TABSTOP | WS_VISIBLE
+            PRESPARAMS PP_FONTNAMESIZE, "10.System VIO"
+        DEFPUSHBUTTON "OK", DID_OK, 5, 5, 50, 14, WS_GROUP
+    END
+END
