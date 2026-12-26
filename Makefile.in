@@ -220,7 +220,7 @@ am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/config.h.in \
 	$(top_srcdir)/config/install-sh $(top_srcdir)/config/ltmain.sh \
 	$(top_srcdir)/config/missing \
 	$(top_srcdir)/tests/src/vfs/extfs/helpers-list/data/config.sh.in \
-	ABOUT-NLS AUTHORS COPYING ChangeLog INSTALL NEWS README \
+	ABOUT-NLS AUTHORS COPYING ChangeLog INSTALL NEWS \
 	config/compile config/config.guess config/config.rpath \
 	config/config.sub config/install-sh config/ltmain.sh \
 	config/missing
@@ -480,9 +480,9 @@ target_alias = @target_alias@
 top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
-AUTOMAKE_OPTIONS = 1.14
+AUTOMAKE_OPTIONS = foreign 1.14
 SUBDIRS = po lib src doc contrib misc $(am__append_1)
-EXTRA_DIST = 
+EXTRA_DIST = README.mc
 dist_noinst_SCRIPTS = \
     build-glib2.sh \
     version.sh

@@ -1,5 +1,5 @@
 ## Process this file with automake to create Makefile.in.
-AUTOMAKE_OPTIONS = 1.14
+AUTOMAKE_OPTIONS = foreign 1.14
 
 SUBDIRS = po lib src doc contrib misc
 
@@ -7,7 +7,7 @@ if HAVE_TESTS
     SUBDIRS += tests
 endif
 
-EXTRA_DIST = 
+EXTRA_DIST = README.mc
 
 dist_noinst_SCRIPTS = \
     build-glib2.sh \
