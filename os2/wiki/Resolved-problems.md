@@ -122,8 +122,12 @@ What came up during the port, and what was done about it.
   and draw correctly; Ctrl-O in mc.exe shows the command screen and brings the
   panels back; a command in mcpm.exe opens a window, waits for a key, closes and
   mcpm.exe goes on.
+* Also seen in a screenshot: mc.exe in a full screen draws correctly. The mouse
+  pointer leaves no traces there.
 * Reported as fine without details: Ctrl-O and the F2 menu in mcpm.exe; copying,
-  editing and deleting a file; mouse, clipboard and resizing in mcpm.exe.
-* Not tried yet: full screen, extended attributes, AltGr characters, FAT and
-  network drives, closing with a changed file, shutdown while mcpm.exe runs.
-* Status: open for the last group only.
+  editing and deleting a file; mouse, clipboard and resizing in mcpm.exe;
+  extended attributes; AltGr characters; FAT drives; closing with a changed file;
+  shutdown while mcpm.exe runs.
+* Not tested: network drives, since none was available. The wiki page "Testing"
+  lists this and a few smaller checks.
+* Status: closed. Please open a new issue for problems with network drives.

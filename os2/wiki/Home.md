@@ -9,7 +9,7 @@ A native port of GNU Midnight Commander 4.8.33 for OS/2 Warp, eComStation and Ar
 
 Both share the same code and the same support files.
 
-**State:** first release. The shared code is tested; both programs work on ArcaOS; some things are still to be tried there, see [Testing](testing).
+**State:** first release. The shared code is tested; both programs work on ArcaOS; network drives and a few smaller things are not tested yet, see [Testing](testing).
 
 ## Pages
 

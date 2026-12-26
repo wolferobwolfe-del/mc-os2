@@ -4,16 +4,20 @@
 
 On Windows, with the scripted console (`mctest.exe`): panels, menus, help, viewer, hex mode, editor, search and replace, copying, moving, deleting, making directories, drives, TAR and tar.gz archives, commands, F2 menu, finding and comparing files, mouse, resizing, saving the setup. The translation of keys for the Presentation Manager was tested by itself.
 
-On ArcaOS in VirtualBox, by hand: both programs start and draw correctly; commands and Ctrl-O; the F2 menu; copying, editing and deleting a file; mouse, clipboard and resizing in `mcpm`.
+On ArcaOS in VirtualBox, by hand:
 
-## To do on OS/2
+- Both programs start and draw correctly, `mc` also in a full screen, where the mouse pointer leaves no traces
+- Commands, Ctrl-O and the F2 menu
+- Copying, editing and deleting a file; extended attributes; FAT drives
+- AltGr characters
+- `mcpm`: mouse, clipboard, resizing, closing with a changed file in the editor, shutdown while it runs
+
+## Not tested yet
 
 Please note the OS/2 version, codepage and file system.
 
-- [ ] `mc` in a full screen; the mouse pointer leaves no traces
-- [ ] Alt and Ctrl combinations, AltGr characters
-- [ ] Copy a file with extended attributes: `dir /n` shows the same EA size
-- [ ] FAT drives, CD without a disc, network drives
-- [ ] `mcpm`: changing the font, minimizing, closing with a changed file in the editor
+- [ ] Network drives: none was available
+- [ ] A CD drive without a disc
+- [ ] `mcpm`: changing the font, minimizing
 - [ ] `mcpm --help` shows its text in a window
-- [ ] Shutdown while `mcpm` runs
+- [ ] OS/2 Warp and eComStation, and a real machine
